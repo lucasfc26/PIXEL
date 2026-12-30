@@ -17,7 +17,7 @@ llm:
   context_tokens: 4096
   temperature: 0.7
   stream: true
-  timeout_seconds: 60
+  timeout_seconds: 180
   max_loaded_models: 1
 
 stt:

@@ -13,9 +13,9 @@ Leia `docs/MASTER_SPEC.md` e `docs/ROADMAP.md` antes de alterar o código.
 
 ## Fase atual
 
-FASE 0 — Discovery e planejamento.
+FASE 1 — LLM local, aguardando revisão.
 
-A FASE 1 só começa depois da revisão da arquitetura.
+A FASE 2 só começa depois da validação da conversa por texto.
 
 ## Restrições
 

@@ -1,14 +1,15 @@
-"""PIXEL application entry point.
-
-FASE 0 exposes environment diagnostics and configuration loading.
-Later phases will start the desktop overlay and assistant runtime.
-"""
+"""PIXEL application entry point."""
 
 from __future__ import annotations
 
 import argparse
 import sys
 
+from ai.llm.client import OllamaClient
+from ai.llm.errors import LlmError
+from core.assistant.service import AssistantService
+from core.personality.loader import load_personality
+from desktop.cli import run_text_chat
 from infrastructure.configuration.loader import load_settings
 from infrastructure.logging.setup import configure_logging
 from infrastructure.monitoring.environment import collect_environment_report
@@ -22,7 +23,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--diagnose",
         action="store_true",
-        help="Analisa o ambiente local e imprime o relatório da FASE 0.",
+        help="Analisa o ambiente local e imprime o relatório de diagnóstico.",
+    )
+    parser.add_argument(
+        "--chat",
+        action="store_true",
+        help="Abre a interface provisória de texto.",
     )
     parser.add_argument(
         "--config",
@@ -37,17 +43,23 @@ def main(argv: list[str] | None = None) -> int:
     settings = load_settings(args.config)
     configure_logging(settings.logging.level)
 
-    if args.diagnose or len(sys.argv if argv is None else argv) == 0:
+    if args.diagnose:
         report = collect_environment_report()
         print(report.render())
         return 0 if report.ready_for_phase_1 else 2
 
-    print(
-        "PIXEL FASE 0: fundação pronta. "
-        "Use --diagnose para revisar o ambiente. "
-        "A conversa local entra na FASE 1."
-    )
-    return 0
+    personality = load_personality()
+    client = OllamaClient(settings.llm)
+    try:
+        assistant = AssistantService(settings, personality, client)
+        client.ensure_model()
+        return run_text_chat(assistant)
+    except LlmError as exc:
+        print(f"PIXEL não pôde iniciar a conversa: {exc}", file=sys.stderr)
+        print("Use --diagnose para revisar o ambiente.", file=sys.stderr)
+        return 2
+    finally:
+        client.close()
 
 
 if __name__ == "__main__":

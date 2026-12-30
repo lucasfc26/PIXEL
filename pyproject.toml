@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pixel-assistant"
-version = "0.0.1"
+version = "0.1.0"
 description = "PIXEL — assistente pessoal local para Windows, com voz, memória e automação."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -13,6 +13,7 @@ authors = [{ name = "lucasfc26" }]
 dependencies = [
     "pydantic>=2.7,<3",
     "PyYAML>=6.0.1,<7",
+    "httpx>=0.27,<1",
 ]
 
 [project.optional-dependencies]

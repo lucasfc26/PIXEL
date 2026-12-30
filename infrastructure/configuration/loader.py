@@ -36,7 +36,7 @@ class LlmSettings(BaseModel):
     context_tokens: int = 4096
     temperature: float = 0.7
     stream: bool = True
-    timeout_seconds: int = 60
+    timeout_seconds: int = 180
     max_loaded_models: int = 1
 
     @field_validator("base_url")

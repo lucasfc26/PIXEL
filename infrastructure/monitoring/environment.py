@@ -97,13 +97,15 @@ def collect_environment_report() -> EnvironmentReport:
         )
     )
 
-    ollama_path = _which("ollama")
-    ollama_detail = "não encontrado no PATH"
+    from ai.runtime.ollama import find_ollama_executable
+
+    ollama_path = find_ollama_executable()
+    ollama_detail = "não encontrado"
     ollama_ok = False
     if ollama_path:
-        code, output = _run(["ollama", "--version"])
+        code, output = _run([str(ollama_path), "--version"])
         ollama_ok = code == 0
-        ollama_detail = output or ollama_path
+        ollama_detail = output or str(ollama_path)
     report.checks.append(
         CheckResult(
             name="Ollama",

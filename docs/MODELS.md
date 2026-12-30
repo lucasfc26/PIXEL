@@ -1,6 +1,6 @@
 # Modelos
 
-Nenhum modelo foi baixado na FASE 0.
+O modelo principal foi baixado na FASE 1 para `E:\PIXEL-models`.
 
 ## Armazenamento
 
@@ -26,11 +26,14 @@ Observações:
 - Não executar os dois modelos ao mesmo tempo.
 - Contexto inicial: 4096 tokens.
 
-Comandos previstos para a FASE 1, após autorização:
+Instalação realizada na FASE 1:
 
 ```powershell
+$env:OLLAMA_MODELS = "E:\PIXEL-models"
 ollama pull qwen2.5:7b-instruct-q4_K_M
 ```
+
+Medição local: cerca de 5.9 GB de VRAM com o modelo carregado em contexto 4096, 100% GPU.
 
 ## STT
 

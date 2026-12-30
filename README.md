@@ -6,9 +6,9 @@ Assistente pessoal local para Windows 11. O PIXEL conversa em português, manté
 
 ## Status
 
-Fase atual: **FASE 0 — Discovery e planejamento**.
+Fase atual: **FASE 1 — LLM local**.
 
-A fundação do projeto está criada. A conversa com o LLM local entra na FASE 1, depois da revisão da arquitetura.
+Já é possível conversar por texto com o PIXEL, offline, usando o Ollama.
 
 ## Requisitos
 
@@ -29,10 +29,19 @@ python -m pip install --upgrade pip
 pip install -e ".[dev]"
 ```
 
+## Conversa por texto
+
+O Ollama precisa estar em execução e o modelo `qwen2.5:7b-instruct-q4_K_M` disponível em `E:\PIXEL-models`.
+
+```powershell
+python main.py
+```
+
 ## Diagnóstico
 
 ```powershell
 python main.py --diagnose
+python scripts\measure_llm.py
 ```
 
 ## Testes
@@ -50,6 +59,7 @@ pytest
 - [Modelos](docs/MODELS.md)
 - [Segurança](docs/SECURITY.md)
 - [Diagnóstico da FASE 0](docs/FASE0_DIAGNOSTICO.md)
+- [Resultados da FASE 1](docs/FASE1_RESULTADOS.md)
 
 ## Modelos
 

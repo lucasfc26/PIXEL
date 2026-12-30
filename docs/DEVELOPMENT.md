@@ -16,6 +16,8 @@ cd D:\Workspace\PIXEL
 powershell -ExecutionPolicy Bypass -File .\scripts\setup_dev.ps1
 .\.venv\Scripts\Activate.ps1
 python main.py --diagnose
+python main.py
+python scripts\measure_llm.py
 pytest
 ```
 
@@ -28,13 +30,14 @@ pytest
 - Testes com pytest e mocks para motores externos
 - Sem downloads automáticos de modelos
 
-## Dependências da FASE 0
+## Dependências atuais
 
 - pydantic
 - PyYAML
+- httpx
 - pytest (extra `dev`)
 
-Dependências de LLM, voz, desktop e memória entram nas fases correspondentes, pelos extras de `pyproject.toml`.
+Dependências de voz, desktop e memória entram nas fases correspondentes, pelos extras de `pyproject.toml`.
 
 ## Git
 

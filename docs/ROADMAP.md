@@ -22,17 +22,17 @@ Entregável: projeto inicial documentado.
 
 ## FASE 1 — LLM local
 
-Status: **não iniciada**
+Status: **concluída, aguardando revisão**
 
-- [ ] Configurar Ollama
-- [ ] Instalar modelo principal, com autorização
-- [ ] Implementar cliente
-- [ ] Implementar streaming
-- [ ] Criar personalidade
-- [ ] Implementar contexto básico
-- [ ] Criar interface provisória de texto
-- [ ] Testar latência
-- [ ] Medir consumo de RAM, VRAM e velocidade
+- [x] Configurar Ollama
+- [x] Instalar modelo principal, com autorização
+- [x] Implementar cliente
+- [x] Implementar streaming
+- [x] Criar personalidade
+- [x] Implementar contexto básico
+- [x] Criar interface provisória de texto
+- [x] Testar latência
+- [x] Medir consumo de RAM, VRAM e velocidade
 
 Entregável: conversar por texto com PIXEL completamente offline.
 

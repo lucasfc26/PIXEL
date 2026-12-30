@@ -15,11 +15,12 @@
 
 ## FASE 1
 
-- [ ] Ollama instalado
-- [ ] Modelo principal disponível localmente
-- [ ] Cliente HTTP localhost
-- [ ] Streaming
-- [ ] Personalidade
-- [ ] Contexto básico
-- [ ] Interface provisória de texto
-- [ ] Medição de RAM, VRAM e latência
+- [x] Ollama instalado
+- [x] Modelo principal disponível localmente
+- [x] Cliente HTTP localhost
+- [x] Streaming
+- [x] Personalidade
+- [x] Contexto básico
+- [x] Interface provisória de texto
+- [x] Medição de RAM, VRAM e latência
+- [x] FASE 1 revisada pelo responsável
