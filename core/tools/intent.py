@@ -44,7 +44,7 @@ def direct_intent(text: str) -> tuple[str, dict] | None:
     """Map clear spoken commands to a registered tool, without waiting for the LLM."""
     lowered = text.lower()
     wants_open = any(word in lowered for word in ("abre", "abrir", "abra", "abre pra", "abre para"))
-    if wants_open and "calculadora" in lowered:
+    if "calculadora" in lowered or "calculator" in lowered:
         return "open_application", {"name": "calculadora"}
     if wants_open and ("bloco de notas" in lowered or "notepad" in lowered):
         return "open_application", {"name": "bloco de notas"}

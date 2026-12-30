@@ -49,6 +49,7 @@ def test_tool_intent_and_confirmation_words() -> None:
     assert confirmation_reply("sim") == "yes"
     assert confirmation_reply("não") == "no"
     assert direct_intent("Abre para mim a calculadora.") == ("open_application", {"name": "calculadora"})
+    assert direct_intent("É calculadora aí, cara.") == ("open_application", {"name": "calculadora"})
     assert direct_intent("que o de memória RAM está consumindo.") == ("get_system_status", {})
 
 
