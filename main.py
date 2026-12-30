@@ -10,6 +10,7 @@ from ai.llm.errors import LlmError
 from core.assistant.service import AssistantService
 from core.personality.loader import load_personality
 from desktop.cli import run_text_chat
+from desktop.voice_cli import run_voice_chat
 from infrastructure.configuration.loader import load_settings
 from infrastructure.logging.setup import configure_logging
 from infrastructure.monitoring.environment import collect_environment_report
@@ -29,6 +30,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--chat",
         action="store_true",
         help="Abre a interface provisória de texto.",
+    )
+    parser.add_argument(
+        "--voice",
+        action="store_true",
+        help="Abre a conversa por voz.",
     )
     parser.add_argument(
         "--config",
@@ -53,10 +59,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         assistant = AssistantService(settings, personality, client)
         client.ensure_model()
-        return run_text_chat(assistant)
+        if args.chat and not args.voice:
+            return run_text_chat(assistant)
+        return run_voice_chat(settings, assistant)
     except LlmError as exc:
         print(f"PIXEL não pôde iniciar a conversa: {exc}", file=sys.stderr)
         print("Use --diagnose para revisar o ambiente.", file=sys.stderr)
+        return 2
+    except FileNotFoundError as exc:
+        print(f"PIXEL não encontrou um modelo local: {exc}", file=sys.stderr)
         return 2
     finally:
         client.close()

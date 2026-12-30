@@ -6,9 +6,9 @@ Assistente pessoal local para Windows 11. O PIXEL conversa em português, manté
 
 ## Status
 
-Fase atual: **FASE 1 — LLM local**.
+Fase atual: **FASE 2 — Speech engine**.
 
-Já é possível conversar por texto com o PIXEL, offline, usando o Ollama.
+Já é possível conversar por voz ou por texto, offline.
 
 ## Requisitos
 
@@ -26,15 +26,23 @@ cd D:\Workspace\PIXEL
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
+pip install -e ".[dev,speech]"
 ```
 
-## Conversa por texto
+## Conversa por voz
 
-O Ollama precisa estar em execução e o modelo `qwen2.5:7b-instruct-q4_K_M` disponível em `E:\PIXEL-models`.
+O Ollama precisa estar em execução. Os modelos de voz ficam em `E:\PIXEL-models`.
 
 ```powershell
 python main.py
+```
+
+Fone de ouvido reduz eco nos primeiros testes. Para interromper o PIXEL, basta falar enquanto ele responde.
+
+## Conversa por texto
+
+```powershell
+python main.py --chat
 ```
 
 ## Diagnóstico
@@ -42,6 +50,7 @@ python main.py
 ```powershell
 python main.py --diagnose
 python scripts\measure_llm.py
+python scripts\measure_speech.py
 ```
 
 ## Testes
@@ -60,6 +69,7 @@ pytest
 - [Segurança](docs/SECURITY.md)
 - [Diagnóstico da FASE 0](docs/FASE0_DIAGNOSTICO.md)
 - [Resultados da FASE 1](docs/FASE1_RESULTADOS.md)
+- [Resultados da FASE 2](docs/FASE2_RESULTADOS.md)
 
 ## Modelos
 

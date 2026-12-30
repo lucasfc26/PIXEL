@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from threading import Event
 
 from ai.llm.client import ChatResult, OllamaClient, StreamEvent
 from core.context.window import ContextWindow
@@ -36,7 +37,11 @@ class AssistantService:
         result.text = "".join(chunks) if not result.text else result.text
         return result
 
-    def stream_reply(self, user_text: str) -> Iterator[StreamEvent]:
+    def stream_reply(
+        self,
+        user_text: str,
+        cancel_event: Event | None = None,
+    ) -> Iterator[StreamEvent]:
         text = user_text.strip()
         if not text:
             raise ValueError("A mensagem do usuário está vazia.")
@@ -45,9 +50,13 @@ class AssistantService:
         messages = self.context.build(self.personality.system_prompt, self.session.messages)
         assembled: list[str] = []
         final_result: ChatResult | None = None
+        cancelled = False
 
         try:
-            for event in self.client.stream_chat(messages):
+            for event in self.client.stream_chat(messages, cancel_event=cancel_event):
+                if cancel_event is not None and cancel_event.is_set():
+                    cancelled = True
+                    break
                 if event.content:
                     assembled.append(event.content)
                 if event.done:
@@ -61,4 +70,7 @@ class AssistantService:
         answer = "".join(assembled).strip()
         if final_result is not None and final_result.text:
             answer = final_result.text.strip()
-        self.session.add_assistant(answer)
+        if answer:
+            self.session.add_assistant(answer)
+        elif cancelled:
+            self.session.add_assistant("[interrompido]")

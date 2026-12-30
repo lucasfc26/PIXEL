@@ -41,19 +41,22 @@ Medição local: cerca de 5.9 GB de VRAM com o modelo carregado em contexto 4096
 - CPU
 - INT8
 - Idioma `pt`
+- Cache local: `E:/PIXEL-models/whisper`
 
-O modelo `small` em INT8 usa cerca de 1.5 GB de RAM em benchmarks públicos. Isso compete com o LLM em uma máquina de 16 GB e precisa ser medido no hardware real.
+Na FASE 2, a carga do modelo levou 1.59 s e a transcrição de 3.5 s de áudio levou 2.57 s.
 
 ## TTS
 
-Piper, vozes `pt_BR` candidatas:
+Voz escolhida na FASE 2: `pt_BR-faber-medium`
 
-- `pt_BR-faber-medium` (pré-selecionada, teste de escuta pendente)
-- `pt_BR-cadu-medium`
-- `pt_BR-jeff-medium`
-- `pt_BR-edresson-medium`
+Arquivos:
 
-Licença dos datasets: CC0, conforme model cards do repositório `rhasspy/piper-voices`. Piper 1.5+ é necessário para as vozes medium atuais.
+- `E:/PIXEL-models/piper/pt_BR-faber-medium.onnx`
+- `E:/PIXEL-models/piper/pt_BR-faber-medium.onnx.json`
+
+Licença do dataset: CC0. O pacote `piper-tts` 1.9.3 é GPL-3.0-or-later.
+
+Outras candidatas: `pt_BR-cadu-medium`, `pt_BR-jeff-medium`, `pt_BR-edresson-medium`.
 
 ## Embeddings
 
@@ -61,4 +64,6 @@ Candidato: `intfloat/multilingual-e5-small`, em CPU, sob demanda.
 
 ## VAD
 
-Silero VAD.
+Silero VAD v6 em ONNX: `E:/PIXEL-models/vad/silero_vad_v6.onnx`
+
+A execução usa `onnxruntime` em CPU, sem PyTorch.

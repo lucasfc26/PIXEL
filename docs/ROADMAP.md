@@ -22,7 +22,7 @@ Entregável: projeto inicial documentado.
 
 ## FASE 1 — LLM local
 
-Status: **concluída, aguardando revisão**
+Status: **concluída**
 
 - [x] Configurar Ollama
 - [x] Instalar modelo principal, com autorização
@@ -38,17 +38,17 @@ Entregável: conversar por texto com PIXEL completamente offline.
 
 ## FASE 2 — Speech engine
 
-Status: **não iniciada**
+Status: **concluída, aguardando revisão**
 
-- [ ] Captura de microfone
-- [ ] VAD
-- [ ] STT
-- [ ] TTS
-- [ ] Filas de áudio
-- [ ] Streaming de voz
-- [ ] Cancelamento
-- [ ] Interrupção
-- [ ] Testes de eco
+- [x] Captura de microfone
+- [x] VAD
+- [x] STT
+- [x] TTS
+- [x] Filas de áudio
+- [x] Streaming de voz
+- [x] Cancelamento
+- [x] Interrupção
+- [x] Testes de eco
 
 ## FASE 3 — Desktop overlay
 

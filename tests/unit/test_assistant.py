@@ -7,7 +7,7 @@ from infrastructure.configuration.loader import load_settings
 
 
 class FakeClient:
-    def stream_chat(self, messages: list[ChatMessage]) -> Iterator[StreamEvent]:
+    def stream_chat(self, messages: list[ChatMessage], cancel_event=None) -> Iterator[StreamEvent]:
         assert messages[0].role == "system"
         assert messages[-1].role == "user"
         yield StreamEvent(content="Oi, ", done=False)

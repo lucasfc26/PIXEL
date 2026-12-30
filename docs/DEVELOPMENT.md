@@ -17,7 +17,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup_dev.ps1
 .\.venv\Scripts\Activate.ps1
 python main.py --diagnose
 python main.py
+python main.py --chat
 python scripts\measure_llm.py
+python scripts\measure_speech.py
 pytest
 ```
 
@@ -35,9 +37,10 @@ pytest
 - pydantic
 - PyYAML
 - httpx
+- faster-whisper, sounddevice, numpy, onnxruntime, piper-tts (extra `speech`)
 - pytest (extra `dev`)
 
-Dependências de voz, desktop e memória entram nas fases correspondentes, pelos extras de `pyproject.toml`.
+Dependências de desktop e memória entram nas fases correspondentes, pelos extras de `pyproject.toml`.
 
 ## Git
 

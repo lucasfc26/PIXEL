@@ -24,3 +24,17 @@
 - [x] Interface provisória de texto
 - [x] Medição de RAM, VRAM e latência
 - [x] FASE 1 revisada pelo responsável
+
+## FASE 2
+
+- [x] Captura de microfone
+- [x] VAD
+- [x] STT
+- [x] TTS
+- [x] Filas de áudio
+- [x] Streaming de voz
+- [x] Cancelamento
+- [x] Interrupção
+- [x] Testes de eco
+- [x] FASE 2 revisada pelo responsável
+- [ ] Conversa falada ao vivo com o usuário

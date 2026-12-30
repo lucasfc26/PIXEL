@@ -13,9 +13,9 @@ Leia `docs/MASTER_SPEC.md` e `docs/ROADMAP.md` antes de alterar o código.
 
 ## Fase atual
 
-FASE 1 — LLM local, aguardando revisão.
+FASE 2 — Speech engine, aguardando revisão.
 
-A FASE 2 só começa depois da validação da conversa por texto.
+A FASE 3 só começa depois da validação da conversa por voz.
 
 ## Restrições
 

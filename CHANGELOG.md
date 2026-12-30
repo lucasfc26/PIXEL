@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0] — 2026-12-30
+
+### Added
+
+- Captura contínua de microfone com fila limitada e conversão para 16 kHz.
+- Silero VAD em ONNX, sem PyTorch.
+- Faster-Whisper `small` em CPU/INT8.
+- Piper TTS com a voz `pt_BR-faber-medium`.
+- Segmentação de texto para começar a falar antes do fim da resposta.
+- Interrupção por voz (barge-in) e cancelamento de reprodução/geração.
+- Proteção inicial contra eco por correlação com o áudio reproduzido.
+- Interface provisória de voz (`python main.py`) e chat de texto (`python main.py --chat`).
+
 ## [0.1.0] — 2026-12-30
 
 ### Added

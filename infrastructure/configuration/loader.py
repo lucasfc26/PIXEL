@@ -54,18 +54,35 @@ class SttSettings(BaseModel):
     device: str = "cpu"
     compute_type: str = "int8"
     language: str = "pt"
+    download_root: str = "E:/PIXEL-models/whisper"
+    local_files_only: bool = True
 
 
 class TtsSettings(BaseModel):
     engine: str = "piper"
     voice: str = "pt_BR-faber-medium"
+    model_path: str = "E:/PIXEL-models/piper/pt_BR-faber-medium.onnx"
     sample_rate: int = 22050
+    volume: float = 1.0
+    length_scale: float = 1.0
 
 
 class VadSettings(BaseModel):
     engine: str = "silero"
+    model_path: str = "E:/PIXEL-models/vad/silero_vad_v6.onnx"
+    threshold: float = 0.5
+    barge_in_threshold: float = 0.65
     end_silence_ms: int = 650
     min_speech_ms: int = 250
+    max_segment_seconds: int = 15
+
+
+class AudioSettings(BaseModel):
+    sample_rate: int = 16000
+    input_device: int | None = None
+    output_device: int | None = None
+    echo_correlation_threshold: float = 0.45
+    playback_chunk_ms: int = 40
 
 
 class DesktopSettings(BaseModel):
@@ -81,6 +98,7 @@ class PixelSettings(BaseModel):
     stt: SttSettings = Field(default_factory=SttSettings)
     tts: TtsSettings = Field(default_factory=TtsSettings)
     vad: VadSettings = Field(default_factory=VadSettings)
+    audio: AudioSettings = Field(default_factory=AudioSettings)
     desktop: DesktopSettings = Field(default_factory=DesktopSettings)
 
 

@@ -6,6 +6,7 @@ import json
 import logging
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass, field
+from threading import Event
 from typing import Any
 
 import httpx
@@ -127,6 +128,7 @@ class OllamaClient:
         messages: list[ChatMessage],
         *,
         model: str | None = None,
+        cancel_event: Event | None = None,
     ) -> Iterator[StreamEvent]:
         target = self.ensure_model(model)
         payload = self._chat_payload(messages, target, stream=True)
@@ -137,6 +139,8 @@ class OllamaClient:
                 first_token_at: float | None = None
                 assembled: list[str] = []
                 for line in response.iter_lines():
+                    if cancel_event is not None and cancel_event.is_set():
+                        break
                     event = _parse_stream_line(line, target)
                     if event is None:
                         continue

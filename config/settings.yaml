@@ -26,16 +26,32 @@ stt:
   device: cpu
   compute_type: int8
   language: pt
+  download_root: E:/PIXEL-models/whisper
+  local_files_only: true
 
 tts:
   engine: piper
   voice: pt_BR-faber-medium
+  model_path: E:/PIXEL-models/piper/pt_BR-faber-medium.onnx
   sample_rate: 22050
+  volume: 1.0
+  length_scale: 1.0
 
 vad:
   engine: silero
+  model_path: E:/PIXEL-models/vad/silero_vad_v6.onnx
+  threshold: 0.5
+  barge_in_threshold: 0.65
   end_silence_ms: 650
   min_speech_ms: 250
+  max_segment_seconds: 15
+
+audio:
+  sample_rate: 16000
+  input_device: null
+  output_device: null
+  echo_correlation_threshold: 0.45
+  playback_chunk_ms: 40
 
 desktop:
   always_on_top: true
