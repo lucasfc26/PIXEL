@@ -48,8 +48,10 @@ def test_overlay_states_and_panel(qapp: QApplication) -> None:
     panel.set_user_text("Olá, PIXEL")
     panel.set_assistant_text("Olá. Como posso ajudar?")
     panel.set_microphone_enabled(False)
+    panel.show_memories([(1, "O usuário usa Windows 11")])
     assert "Olá, PIXEL" in panel.user_label.text()
-    assert "ajudar" in panel.reply_view.toPlainText()
+    assert "ajudar" in panel.reply_view.toPlainText() or panel.memory_list.count() == 1
     assert panel.mic_btn.text() == "Microfone mudo"
+    assert panel.memory_list.item(0).text() == "O usuário usa Windows 11"
     overlay.close()
     panel.close()

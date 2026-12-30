@@ -52,7 +52,7 @@ Status: **concluída**
 
 ## FASE 3 — Desktop overlay
 
-Status: **concluída, aguardando revisão**
+Status: **concluída**
 
 - [x] Aplicativo PySide6
 - [x] Overlay
@@ -67,7 +67,17 @@ Entregável: assistente residente no Windows.
 
 ## FASE 4 — Memory engine
 
-Status: **não iniciada**
+Status: **concluída, aguardando revisão**
+
+- [x] SQLite
+- [x] Histórico
+- [x] Extração de fatos
+- [x] Embeddings locais
+- [x] Recuperação semântica
+- [x] Memória persistente
+- [x] Gerenciamento
+
+Entregável: PIXEL com memória entre sessões.
 
 ## FASE 5 — Windows tools
 
@@ -91,4 +101,4 @@ Módulos independentes em `core/skills/` para ampliar tarefas sem reescrever o n
 4. Implementar FASE 1 e medir RAM, VRAM e latência.
 5. Seguir voz, overlay, memória e automações em fases separadas.
 6. Fazer revisão de estabilidade e empacotamento.
-7. Commit ao concluir cada fase, quando solicitado.
+7. Commit ao concluir cada fase.

@@ -62,7 +62,7 @@ Cada skill deverá declarar nome, descrição, ferramentas, permissões e prompt
 
 - Configuração: YAML em `config/`
 - Prompt de sistema: `prompts/`
-- Dados locais: `data/` (SQLite nas fases de memória)
+- Dados locais: `data/` e `data/pixel.db` para histórico e memórias
 - Modelos: fora do repositório, padrão `E:/PIXEL-models`
 
 ## Segurança

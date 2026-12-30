@@ -50,4 +50,15 @@
 - [x] System tray
 - [x] Configurações iniciais
 - [x] Posição persistente
-- [ ] FASE 3 revisada pelo responsável
+- [x] FASE 3 revisada pelo responsável
+
+## FASE 4
+
+- [x] SQLite
+- [x] Histórico
+- [x] Extração de fatos
+- [x] Embeddings
+- [x] Recuperação semântica
+- [x] Memória persistente
+- [x] Gerenciamento
+- [ ] FASE 4 revisada pelo responsável

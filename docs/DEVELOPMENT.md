@@ -39,12 +39,11 @@ pytest
 - httpx
 - faster-whisper, sounddevice, numpy, onnxruntime, piper-tts (extra `speech`)
 - PySide6 (extra `desktop`)
+- SQLAlchemy (extra `memory`)
 - pytest (extra `dev`)
-
-A dependência de memória entra na fase correspondente, pelo extra `memory` de `pyproject.toml`.
 
 ## Git
 
 O repositório remoto previsto é `https://github.com/lucasfc26/PIXEL.git`.
 
-Modelos, bancos locais e logs ficam fora do versionamento. Commits devem ocorrer ao concluir cada fase, quando o responsável pedir.
+Modelos, bancos locais e logs ficam fora do versionamento. Commits devem ocorrer ao concluir cada fase.

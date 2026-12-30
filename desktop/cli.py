@@ -13,6 +13,8 @@ HELP_TEXT = """Comandos:
   /ajuda     mostra esta ajuda
   /status    mostra RAM, VRAM e modelo
   /limpar    apaga o contexto da sessão
+  /memorias  lista o que o PIXEL lembra
+  /esquecer  apaga as memórias persistentes
   /sair      encerra o PIXEL
 """
 
@@ -44,6 +46,24 @@ def run_text_chat(assistant: AssistantService) -> int:
         if user_text in {"/status"}:
             print(f"Modelo: {assistant.settings.llm.model}")
             print(capture_resources().render())
+            continue
+        if user_text in {"/memorias", "/memórias"}:
+            if assistant.memory is None:
+                print("A memória persistente não está ativa.")
+                continue
+            records = assistant.memory.list_memories()
+            if not records:
+                print("Ainda não há memórias persistentes.")
+            for record in records:
+                print(f"- [{record.id}] {record.content}")
+            continue
+        if user_text in {"/esquecer"}:
+            if assistant.memory is None:
+                print("A memória persistente não está ativa.")
+                continue
+            for record in assistant.memory.list_memories():
+                assistant.memory.delete_memory(record.id)
+            print("Memórias persistentes apagadas.")
             continue
 
         print(f"{name}: ", end="", flush=True)

@@ -31,13 +31,30 @@ class WhisperEngine:
         samples = np.asarray(audio, dtype=np.float32).reshape(-1)
         if samples.size == 0:
             return ""
+        prompt = self.settings.initial_prompt.strip() or None
         segments, _info = self._model.transcribe(
             samples,
             language=self.settings.language,
             vad_filter=False,
             beam_size=self.settings.beam_size,
-            initial_prompt=self.settings.initial_prompt,
+            initial_prompt=prompt,
+            condition_on_previous_text=False,
+            no_speech_threshold=0.6,
         )
-        text = " ".join(segment.text.strip() for segment in segments).strip()
+        kept: list[str] = []
+        for segment in segments:
+            if getattr(segment, "no_speech_prob", 0.0) >= 0.6:
+                continue
+            piece = segment.text.strip()
+            if piece:
+                kept.append(piece)
+        text = " ".join(kept).strip()
+        if prompt and _normalize(text) == _normalize(prompt):
+            logger.info("Transcrição descartada por eco do prompt inicial.")
+            return ""
         logger.info("Transcrição: %s", text)
         return text
+
+
+def _normalize(text: str) -> str:
+    return " ".join(text.lower().replace(".", " ").replace(",", " ").split())

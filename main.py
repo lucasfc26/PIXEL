@@ -8,6 +8,7 @@ import sys
 from ai.llm.client import OllamaClient
 from ai.llm.errors import LlmError
 from core.assistant.service import AssistantService
+from core.memory.service import MemoryService
 from core.personality.loader import load_personality
 from desktop.cli import run_text_chat
 from desktop.voice_cli import run_voice_chat
@@ -57,8 +58,9 @@ def main(argv: list[str] | None = None) -> int:
     personality = load_personality()
     client = OllamaClient(settings.llm)
     try:
-        assistant = AssistantService(settings, personality, client)
         client.ensure_model()
+        memory = MemoryService(settings.memory, client)
+        assistant = AssistantService(settings, personality, client, memory=memory)
         if args.chat and not args.voice:
             return run_text_chat(assistant)
         if args.voice:

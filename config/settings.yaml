@@ -29,7 +29,7 @@ stt:
   download_root: E:/PIXEL-models/whisper
   local_files_only: true
   beam_size: 5
-  initial_prompt: PIXEL, assistente pessoal em português brasileiro.
+  initial_prompt: ""
 
 tts:
   engine: piper
@@ -43,8 +43,8 @@ vad:
   engine: silero
   model_path: E:/PIXEL-models/vad/silero_vad_v6.onnx
   threshold: 0.5
-  barge_in_threshold: 0.78
-  barge_in_chunks: 4
+  barge_in_threshold: 0.82
+  barge_in_chunks: 6
   end_silence_ms: 650
   min_speech_ms: 250
   max_segment_seconds: 15
@@ -55,6 +55,11 @@ audio:
   output_device: null
   echo_correlation_threshold: 0.45
   playback_chunk_ms: 40
+
+memory:
+  db_path: data/pixel.db
+  max_retrieved: 6
+  extract_facts: true
 
 desktop:
   always_on_top: true

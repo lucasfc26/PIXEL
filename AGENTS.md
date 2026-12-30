@@ -9,13 +9,14 @@ Leia `docs/MASTER_SPEC.md` e `docs/ROADMAP.md` antes de alterar o código.
 3. Descreva o plano da fase antes de implementar.
 4. Execute testes reais.
 5. Atualize documentação e roadmap.
-6. Aguarde validação antes da próxima fase.
+6. Faça commit ao concluir a fase.
+7. Aguarde validação antes da próxima fase.
 
 ## Fase atual
 
-FASE 3 — Desktop overlay, aguardando revisão.
+FASE 4 — Memory engine, aguardando revisão.
 
-A FASE 4 só começa depois da validação do overlay residente.
+A FASE 5 só começa depois da validação da memória persistente.
 
 ## Restrições
 

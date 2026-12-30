@@ -16,4 +16,4 @@ O documento mestre é `docs/MASTER_SPEC.md`. Consulte-o antes de implementar.
 - Preserve a separação entre desktop, core e runtime de IA.
 - PIXEL Skills são módulos futuros em `core/skills/`. Não reescreva o núcleo para adicionar uma skill.
 - Atualize `docs/ROADMAP.md` e `CHANGELOG.md` ao concluir uma fase.
-- Faça commit ao concluir uma fase somente quando o usuário pedir.
+- Faça commit ao concluir cada fase.

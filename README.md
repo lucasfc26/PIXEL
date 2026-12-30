@@ -6,9 +6,9 @@ Assistente pessoal local para Windows 11. O PIXEL conversa em português, manté
 
 ## Status
 
-Fase atual: **FASE 3 — Desktop overlay**.
+Fase atual: **FASE 4 — Memory engine**.
 
-O PIXEL fica residente no Windows, com overlay, voz e conversa por texto, offline.
+O PIXEL fica residente no Windows, conversa por voz ou texto e guarda memória entre sessões, offline.
 
 ## Requisitos
 
@@ -26,7 +26,7 @@ cd D:\Workspace\PIXEL
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[dev,speech,desktop]"
+pip install -e ".[dev,speech,desktop,memory]"
 ```
 
 ## Overlay
@@ -79,6 +79,7 @@ pytest
 - [Resultados da FASE 1](docs/FASE1_RESULTADOS.md)
 - [Resultados da FASE 2](docs/FASE2_RESULTADOS.md)
 - [Resultados da FASE 3](docs/FASE3_RESULTADOS.md)
+- [Resultados da FASE 4](docs/FASE4_RESULTADOS.md)
 
 ## Modelos
 

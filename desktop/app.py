@@ -64,6 +64,8 @@ class PixelDesktop:
         self.panel.interrupt_requested.connect(self.runtime.interrupt)
         self.panel.microphone_toggled.connect(self.runtime.set_microphone_enabled)
         self.panel.history_requested.connect(self._show_history)
+        self.panel.memories_requested.connect(self._show_memories)
+        self.panel.memory_delete_requested.connect(self._delete_memory)
         self.panel.settings_requested.connect(self.open_settings)
         self.tray.show_requested.connect(self._show_overlay)
         self.tray.expand_requested.connect(self._show_panel)
@@ -148,13 +150,29 @@ class PixelDesktop:
         self.panel.raise_()
 
     def _show_history(self) -> None:
-        messages = self.assistant.session.messages
-        lines = []
-        for message in messages:
-            speaker = "Você" if message.role == "user" else self.assistant.personality.name
-            lines.append(f"{speaker}: {message.content}")
+        lines: list[str] = []
+        if self.assistant.memory is not None:
+            for role, content in self.assistant.memory.recent_history():
+                speaker = "Você" if role == "user" else self.assistant.personality.name
+                lines.append(f"{speaker}: {content}")
+        if not lines:
+            for message in self.assistant.session.messages:
+                speaker = "Você" if message.role == "user" else self.assistant.personality.name
+                lines.append(f"{speaker}: {message.content}")
         self.panel.append_history(lines)
         self._show_panel()
+
+    def _show_memories(self) -> None:
+        items: list[tuple[int, str]] = []
+        if self.assistant.memory is not None:
+            items = [(record.id, record.content) for record in self.assistant.memory.list_memories()]
+        self.panel.show_memories(items)
+        self._show_panel()
+
+    def _delete_memory(self, memory_id: int) -> None:
+        if self.assistant.memory is not None:
+            self.assistant.memory.delete_memory(memory_id)
+        self._show_memories()
 
     def _on_voice_event(self, kind: str, payload: object) -> None:
         data = payload if isinstance(payload, dict) else {}
@@ -170,6 +188,7 @@ class PixelDesktop:
             self._history.append(f"Você: {text}")
         elif kind == "assistant_delta":
             self.panel.set_assistant_text(str(data.get("text", "")))
+            self.panel.reply_view.show()
         elif kind == "assistant_done":
             text = str(data.get("text", "")).strip()
             if text:

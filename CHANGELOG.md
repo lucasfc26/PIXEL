@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0] — 2026-12-30
+
+### Added
+
+- Memória persistente em SQLite com migração inicial.
+- Histórico de conversas entre sessões.
+- Extração de fatos duradouros e gravação explícita com "lembre que".
+- Busca textual e semântica local, sem modelo extra.
+- Inspeção e exclusão de memórias no painel e no chat de texto.
+
+### Fixed
+
+- O Whisper não usa mais um prompt inicial que vazava para a transcrição.
+- O prompt de sistema impede o PIXEL de inventar estado do computador ou troca de voz.
+- O barge-in ficou mais exigente para reduzir cortes acidentais.
+
 ## [0.3.0] — 2026-12-30
 
 ### Added

@@ -57,7 +57,7 @@ class SttSettings(BaseModel):
     download_root: str = "E:/PIXEL-models/whisper"
     local_files_only: bool = True
     beam_size: int = 5
-    initial_prompt: str = "PIXEL, assistente pessoal em português brasileiro."
+    initial_prompt: str = ""
 
 
 class TtsSettings(BaseModel):
@@ -73,8 +73,8 @@ class VadSettings(BaseModel):
     engine: str = "silero"
     model_path: str = "E:/PIXEL-models/vad/silero_vad_v6.onnx"
     threshold: float = 0.5
-    barge_in_threshold: float = 0.78
-    barge_in_chunks: int = 4
+    barge_in_threshold: float = 0.82
+    barge_in_chunks: int = 6
     end_silence_ms: int = 650
     min_speech_ms: int = 250
     max_segment_seconds: int = 15
@@ -86,6 +86,12 @@ class AudioSettings(BaseModel):
     output_device: int | None = None
     echo_correlation_threshold: float = 0.45
     playback_chunk_ms: int = 40
+
+
+class MemorySettings(BaseModel):
+    db_path: str = "data/pixel.db"
+    max_retrieved: int = 6
+    extract_facts: bool = True
 
 
 class DesktopSettings(BaseModel):
@@ -106,6 +112,7 @@ class PixelSettings(BaseModel):
     vad: VadSettings = Field(default_factory=VadSettings)
     audio: AudioSettings = Field(default_factory=AudioSettings)
     desktop: DesktopSettings = Field(default_factory=DesktopSettings)
+    memory: MemorySettings = Field(default_factory=MemorySettings)
 
 
 def _read_yaml(path: Path) -> dict[str, Any]:

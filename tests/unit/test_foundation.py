@@ -33,6 +33,7 @@ def test_settings_load_and_stay_offline() -> None:
     assert settings.llm.max_loaded_models == 1
     assert settings.stt.device == "cpu"
     assert settings.stt.compute_type == "int8"
+    assert settings.memory.db_path.endswith("pixel.db")
 
 
 def test_models_directory_is_outside_repository() -> None:
