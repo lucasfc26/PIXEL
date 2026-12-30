@@ -61,8 +61,9 @@ class PixelDesktop:
         self.overlay.clicked.connect(self.toggle_panel)
         self.overlay.moved.connect(lambda: save_position(self.overlay))
         self.overlay.resized.connect(self._on_resized)
+        self.overlay.microphone_toggled.connect(self._set_microphone_enabled)
         self.panel.interrupt_requested.connect(self.runtime.interrupt)
-        self.panel.microphone_toggled.connect(self.runtime.set_microphone_enabled)
+        self.panel.microphone_toggled.connect(self._set_microphone_enabled)
         self.panel.history_requested.connect(self._show_history)
         self.panel.memories_requested.connect(self._show_memories)
         self.panel.memory_delete_requested.connect(self._delete_memory)
@@ -89,6 +90,15 @@ class PixelDesktop:
         self.settings.audio.output_device = None if output_device in {None, "", "None"} else int(output_device)
         if not always_on_top:
             self.overlay.apply_flags(False)
+
+    def _set_microphone_enabled(self, enabled: bool) -> None:
+        self.runtime.set_microphone_enabled(enabled)
+        self.panel.set_microphone_enabled(enabled)
+        self.overlay.set_microphone_enabled(enabled)
+        if enabled:
+            self._set_state("idle")
+        else:
+            self._set_state("idle", "Microfone mudo")
 
     def toggle_panel(self) -> None:
         if self.panel.isVisible():
@@ -204,7 +214,11 @@ class PixelDesktop:
             self.overlay.hint.setText(microphone.split("(")[0].strip()[:22] or "PIXEL")
             self._set_state("idle")
         elif kind == "mic":
-            self.panel.set_microphone_enabled(bool(data.get("enabled", True)))
+            enabled = bool(data.get("enabled", True))
+            self.panel.set_microphone_enabled(enabled)
+            self.overlay.set_microphone_enabled(enabled)
+            if not enabled:
+                self._set_state("idle", "Microfone mudo")
 
     def _set_state(self, state: str, message: str | None = None) -> None:
         label = message or STATE_LABELS.get(state, state)

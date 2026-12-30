@@ -6,9 +6,9 @@ Assistente pessoal local para Windows 11. O PIXEL conversa em português, manté
 
 ## Status
 
-Fase atual: **FASE 4 — Memory engine**.
+Fase atual: **FASE 5 — Windows tools**.
 
-O PIXEL fica residente no Windows, conversa por voz ou texto e guarda memória entre sessões, offline.
+O PIXEL fica residente no Windows, conversa por voz ou texto, guarda memória entre sessões e executa tarefas autorizadas, offline.
 
 ## Requisitos
 
@@ -37,7 +37,7 @@ O Ollama precisa estar em execução. Os modelos de voz ficam em `E:\PIXEL-model
 python main.py
 ```
 
-O overlay usa o microfone padrão do Windows. Clique na esfera ou use `Ctrl+Shift+Space` para abrir o painel. A bandeja do sistema permite reabrir, configurar ou encerrar o PIXEL.
+O overlay usa o microfone padrão do Windows. O botão `Mic` silencia ou religa a conversa. Clique na esfera ou use `Ctrl+Shift+Space` para abrir o painel. A bandeja do sistema permite reabrir, configurar ou encerrar o PIXEL.
 
 ## Conversa por voz no terminal
 

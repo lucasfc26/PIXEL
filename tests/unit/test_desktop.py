@@ -43,6 +43,10 @@ def test_overlay_states_and_panel(qapp: QApplication) -> None:
     assert overlay.orb.state == "speaking"
     overlay.set_overlay_size(200)
     assert overlay.width() == 200
+    overlay.set_microphone_enabled(False)
+    assert overlay.mic_btn.text() == "Mudo"
+    overlay.set_microphone_enabled(True)
+    assert overlay.mic_btn.text() == "Mic"
 
     panel = ExpandedPanel()
     panel.set_user_text("Olá, PIXEL")

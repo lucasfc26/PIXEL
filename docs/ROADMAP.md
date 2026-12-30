@@ -67,7 +67,7 @@ Entregável: assistente residente no Windows.
 
 ## FASE 4 — Memory engine
 
-Status: **concluída, aguardando revisão**
+Status: **concluída**
 
 - [x] SQLite
 - [x] Histórico
@@ -81,7 +81,17 @@ Entregável: PIXEL com memória entre sessões.
 
 ## FASE 5 — Windows tools
 
-Status: **não iniciada**
+Status: **concluída, aguardando revisão**
+
+- [x] Registry
+- [x] Permissões
+- [x] Aplicativos
+- [x] Sistema
+- [x] Áudio
+- [x] Arquivos
+- [x] Produtividade
+
+Entregável: PIXEL executando tarefas autorizadas.
 
 ## FASE 6 — Experiência final
 

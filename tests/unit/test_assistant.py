@@ -6,6 +6,7 @@ from pathlib import Path
 from core.assistant.service import AssistantService
 from core.memory.service import MemoryService
 from core.personality.loader import PersonalityProfile
+from core.tools.catalog import build_default_registry
 from infrastructure.configuration.loader import MemorySettings, load_settings
 
 
@@ -62,3 +63,33 @@ def test_assistant_injects_memory_as_data(tmp_path: Path) -> None:
     )
     list(assistant.stream_reply("Qual é o nome do projeto?"))
     assert memory.recent_history()[-1][0] == "assistant"
+
+
+def test_assistant_injects_tool_results_as_data() -> None:
+    settings = load_settings()
+    personality = PersonalityProfile(
+        name="PIXEL",
+        language="pt-BR",
+        tone="natural",
+        formality="medium",
+        humor="light",
+        verbosity="adaptive",
+        system_prompt="Você é o PIXEL.",
+    )
+
+    class ToolAwareClient(FakeClient):
+        def chat_once(self, messages, tools=None, model=None):
+            return ChatResult(text="", model="fake", tool_calls=[])
+
+        def stream_chat(self, messages: list[ChatMessage], cancel_event=None) -> Iterator[StreamEvent]:
+            assert any("Dados de ferramenta" in message.content for message in messages)
+            yield from super().stream_chat(messages, cancel_event)
+
+    assistant = AssistantService(
+        settings,
+        personality,
+        ToolAwareClient(),  # type: ignore[arg-type]
+        tools=build_default_registry(),
+    )
+    list(assistant.stream_reply("Quanto de RAM está em uso?"))
+    assert assistant.session.messages[-1].role == "assistant"

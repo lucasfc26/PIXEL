@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0] — 2026-12-30
+
+### Added
+
+- Tool Registry tipado com permissões automático, confirmação e bloqueado.
+- Ferramentas de sistema, áudio, aplicativos, arquivos e produtividade.
+- Botão rápido de microfone mudo/ligado no overlay.
+
+### Changed
+
+- O PIXEL consulta o computador por ferramentas em vez de inventar medições.
+- Comandos irrestritos de terminal continuam bloqueados.
+
 ## [0.4.0] — 2026-12-30
 
 ### Added

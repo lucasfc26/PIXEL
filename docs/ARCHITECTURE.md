@@ -16,7 +16,7 @@ Responsável pelo overlay PySide6, animações, atalhos, bandeja do sistema, con
 
 Pacote: `core/`
 
-Responsável por conversa, personalidade, contexto, memória, permissões, tool calling, eventos e cancelamento. O núcleo decide o que fazer; os motores só executam.
+Responsável por conversa, personalidade, contexto, memória, permissões, tool calling, eventos e cancelamento. O núcleo decide o que fazer; os motores só executam. As ferramentas do Windows ficam em `core/tools/` e `integrations/windows/`.
 
 ### AI Runtime
 

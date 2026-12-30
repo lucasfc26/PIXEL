@@ -21,9 +21,16 @@ logger = logging.getLogger(__name__)
 class ChatMessage:
     role: str
     content: str
+    tool_calls: list[dict[str, Any]] | None = None
+    name: str | None = None
 
-    def as_dict(self) -> dict[str, str]:
-        return {"role": self.role, "content": self.content}
+    def as_dict(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {"role": self.role, "content": self.content}
+        if self.tool_calls:
+            payload["tool_calls"] = self.tool_calls
+        if self.name:
+            payload["name"] = self.name
+        return payload
 
 
 @dataclass
@@ -37,6 +44,7 @@ class ChatResult:
     eval_duration_ns: int | None = None
     first_token_seconds: float | None = None
     raw_final: dict[str, Any] = field(default_factory=dict)
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def tokens_per_second(self) -> float | None:
@@ -122,6 +130,41 @@ class OllamaClient:
                 result = event.result or result
         result.text = "".join(chunks)
         return result
+
+    def chat_once(
+        self,
+        messages: list[ChatMessage],
+        *,
+        tools: list[dict[str, Any]] | None = None,
+        model: str | None = None,
+    ) -> ChatResult:
+        target = self.ensure_model(model)
+        payload = self._chat_payload(messages, target, stream=False)
+        if tools:
+            payload["tools"] = tools
+        try:
+            response = self._client.post("/api/chat", json=payload)
+        except httpx.HTTPError as exc:
+            raise OllamaUnavailableError(f"Falha ao conversar com o Ollama: {exc}") from exc
+        self._raise_for_status(response, target)
+        data = response.json()
+        if not isinstance(data, dict):
+            raise LlmError("Resposta inválida do Ollama.")
+        message = data.get("message") or {}
+        tool_calls = message.get("tool_calls") or []
+        if not isinstance(tool_calls, list):
+            tool_calls = []
+        return ChatResult(
+            text=str(message.get("content") or ""),
+            model=str(data.get("model") or target),
+            total_duration_ns=data.get("total_duration"),
+            load_duration_ns=data.get("load_duration"),
+            prompt_eval_count=data.get("prompt_eval_count"),
+            eval_count=data.get("eval_count"),
+            eval_duration_ns=data.get("eval_duration"),
+            raw_final=data,
+            tool_calls=tool_calls,
+        )
 
     def stream_chat(
         self,

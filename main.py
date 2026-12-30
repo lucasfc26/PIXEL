@@ -10,6 +10,7 @@ from ai.llm.errors import LlmError
 from core.assistant.service import AssistantService
 from core.memory.service import MemoryService
 from core.personality.loader import load_personality
+from core.tools.catalog import build_default_registry
 from desktop.cli import run_text_chat
 from desktop.voice_cli import run_voice_chat
 from infrastructure.configuration.loader import load_settings
@@ -60,7 +61,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         client.ensure_model()
         memory = MemoryService(settings.memory, client)
-        assistant = AssistantService(settings, personality, client, memory=memory)
+        tools = build_default_registry(memory)
+        assistant = AssistantService(settings, personality, client, memory=memory, tools=tools)
         if args.chat and not args.voice:
             return run_text_chat(assistant)
         if args.voice:

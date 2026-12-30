@@ -40,6 +40,7 @@ pytest
 - faster-whisper, sounddevice, numpy, onnxruntime, piper-tts (extra `speech`)
 - PySide6 (extra `desktop`)
 - SQLAlchemy (extra `memory`)
+- Ferramentas Windows da FASE 5 usam a biblioteca padrão e APIs locais
 - pytest (extra `dev`)
 
 ## Git

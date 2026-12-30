@@ -61,4 +61,16 @@
 - [x] Recuperação semântica
 - [x] Memória persistente
 - [x] Gerenciamento
-- [ ] FASE 4 revisada pelo responsável
+- [x] FASE 4 revisada pelo responsável
+
+## FASE 5
+
+- [x] Tool Registry tipado
+- [x] Permissões automático, confirmação e bloqueado
+- [x] Aplicativos
+- [x] Sistema
+- [x] Áudio
+- [x] Arquivos
+- [x] Produtividade
+- [x] Sem execução irrestrita de comandos
+- [ ] FASE 5 revisada pelo responsável

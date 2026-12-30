@@ -14,9 +14,9 @@ Leia `docs/MASTER_SPEC.md` e `docs/ROADMAP.md` antes de alterar o código.
 
 ## Fase atual
 
-FASE 4 — Memory engine, aguardando revisão.
+FASE 5 — Windows tools, aguardando revisão.
 
-A FASE 5 só começa depois da validação da memória persistente.
+A FASE 6 só começa depois da validação das ferramentas do Windows.
 
 ## Restrições
 

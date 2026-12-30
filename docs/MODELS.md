@@ -56,7 +56,9 @@ Arquivos:
 
 Licença do dataset: CC0. O pacote `piper-tts` 1.9.3 é GPL-3.0-or-later.
 
-Outras candidatas: `pt_BR-cadu-medium`, `pt_BR-jeff-medium`, `pt_BR-edresson-medium`.
+Outras candidatas oficiais: `pt_BR-cadu-medium`, `pt_BR-jeff-medium`, `pt_BR-edresson-medium`. Todas as vozes `pt_BR` oficiais do Piper são masculinas.
+
+A voz feminina Dii (`pt_BR-dii`) existe fora do catálogo oficial e não está instalada em `E:\PIXEL-models`. O PIXEL não baixa modelos automaticamente.
 
 ## Embeddings
 

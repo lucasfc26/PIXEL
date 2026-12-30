@@ -35,6 +35,9 @@ data/*.db-journal
 data/*.sqlite
 data/logs/
 data/cache/
+data/notes/
+data/tasks.json
+data/reminders.json
 *.log
 
 # Local secrets and machine-specific overrides
