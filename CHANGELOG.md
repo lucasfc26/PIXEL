@@ -9,6 +9,7 @@
 - A troca de voz entre Faber e Dii agora recarrega o Piper de verdade.
 - A memória deixa de gravar medições passageiras de RAM e afirmações falsas de troca de voz.
 - A voz padrão voltou a ser `pt_BR-faber-medium`. A temperatura padrão caiu para 0.4.
+- O PIXEL deixa de recitar as próprias permissões em conversa casual.
 
 ## [0.6.0] — 2026-12-30
 

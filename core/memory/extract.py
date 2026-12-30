@@ -76,5 +76,7 @@ def _keep_fact(fact: str) -> bool:
         "memoria livre",
         "voz do faber",
         "voz do dii",
+        "autorizado a consultar",
+        "trocar a voz conforme",
     )
     return not any(token in lowered for token in blocked)

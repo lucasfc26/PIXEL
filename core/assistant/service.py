@@ -82,18 +82,6 @@ class AssistantService:
             raise
         if tool_note:
             messages.insert(-1, ChatMessage(role="user", content=tool_note))
-        elif self.tools is not None and self.tools_enabled:
-            messages.insert(
-                -1,
-                ChatMessage(
-                    role="user",
-                    content=(
-                        "Você tem ferramentas autorizadas para consultar o computador, "
-                        "abrir programas e trocar a voz. Se a pergunta depender do estado real "
-                        "da máquina, não invente números."
-                    ),
-                ),
-            )
 
         assembled: list[str] = []
         final_result: ChatResult | None = None
