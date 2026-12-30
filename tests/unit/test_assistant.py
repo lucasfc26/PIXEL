@@ -88,5 +88,8 @@ def test_assistant_injects_tool_results_as_data() -> None:
         ToolAwareClient(),  # type: ignore[arg-type]
         tools=build_default_registry(),
     )
-    list(assistant.stream_reply("Quanto de RAM está em uso?"))
+    events = list(assistant.stream_reply("Quanto de RAM está em uso?"))
+    spoken = "".join(event.content for event in events)
     assert assistant.session.messages[-1].role == "assistant"
+    assert "GB de RAM" in spoken
+    assert "Oi, eu sou o PIXEL." not in spoken

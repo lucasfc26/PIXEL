@@ -7,6 +7,7 @@ from typing import Any
 from core.memory.service import MemoryService
 from core.tools.registry import ToolRegistry
 from core.tools.types import PermissionLevel, ToolParameter, ToolResult, ToolSpec
+from core.tools.voice import VoiceControl
 from integrations.windows.applications.manager import (
     close_application,
     list_installed_apps,
@@ -31,14 +32,17 @@ from integrations.windows.productivity.store import add_reminder, add_task, list
 from integrations.windows.system.monitor import list_processes, system_status
 
 
-def build_default_registry(memory: MemoryService | None = None) -> ToolRegistry:
+def build_default_registry(
+    memory: MemoryService | None = None,
+    voice: VoiceControl | None = None,
+) -> ToolRegistry:
     registry = ToolRegistry()
-    for spec in _specs(memory):
+    for spec in _specs(memory, voice):
         registry.register(spec)
     return registry
 
 
-def _specs(memory: MemoryService | None) -> list[ToolSpec]:
+def _specs(memory: MemoryService | None, voice: VoiceControl | None = None) -> list[ToolSpec]:
     return [
         ToolSpec(
             name="get_system_status",
@@ -279,6 +283,24 @@ def _specs(memory: MemoryService | None) -> list[ToolSpec]:
             handler=lambda _args: _history(memory),
         ),
         ToolSpec(
+            name="list_voices",
+            description="Lista as vozes Piper instaladas neste computador.",
+            category="audio",
+            permission=PermissionLevel.AUTOMATIC,
+            timeout_seconds=3,
+            parameters=(),
+            handler=lambda _args: _voices(voice),
+        ),
+        ToolSpec(
+            name="set_voice",
+            description="Troca a voz do PIXEL entre as vozes já instaladas, como Faber ou Dii.",
+            category="audio",
+            permission=PermissionLevel.AUTOMATIC,
+            timeout_seconds=8,
+            parameters=(ToolParameter("name", "string", "Nome da voz: faber, dii, masculina ou feminina.", required=True),),
+            handler=lambda args: _set_voice(voice, str(args["name"])),
+        ),
+        ToolSpec(
             name="run_shell",
             description="Execução irrestrita de comandos. Sempre bloqueada.",
             category="terminal",
@@ -299,6 +321,23 @@ def _locate(name: str) -> ToolResult:
     if not target:
         return ToolResult(ok=False, tool="locate_application", error=f"Não encontrei '{name}'.")
     return ToolResult(ok=True, tool="locate_application", data={"target": target}, summary=f"Encontrei {target}.")
+
+
+def _voices(voice: VoiceControl | None) -> ToolResult:
+    if voice is None:
+        return ToolResult(ok=False, tool="list_voices", error="Controle de voz indisponível.")
+    items = voice.list_voices()
+    return ToolResult(ok=True, tool="list_voices", data={"voices": items}, summary="Vozes instaladas consultadas.")
+
+
+def _set_voice(voice: VoiceControl | None, name: str) -> ToolResult:
+    if voice is None:
+        return ToolResult(ok=False, tool="set_voice", error="Controle de voz indisponível.")
+    try:
+        data = voice.set_voice(name)
+    except FileNotFoundError as exc:
+        return ToolResult(ok=False, tool="set_voice", error=str(exc))
+    return ToolResult(ok=True, tool="set_voice", data=data, summary=f"Voz alterada para {data['label']}.")
 
 
 def _history(memory: MemoryService | None) -> ToolResult:
@@ -323,7 +362,9 @@ def _system_summary(data: dict[str, Any]) -> str:
     ram_total = data.get("ram_total_mb")
     cpu = data.get("cpu_percent")
     gpu = data.get("gpu_name") or "GPU indisponível"
-    return f"CPU {cpu}% | RAM {ram_used}/{ram_total} MB | {gpu}"
+    used_gb = round(float(ram_used) / 1024, 1) if ram_used is not None else None
+    total_gb = round(float(ram_total) / 1024, 1) if ram_total is not None else None
+    return f"CPU {cpu}% | RAM {used_gb}/{total_gb} GB ({ram_used}/{ram_total} MB) | {gpu}"
 
 
 def _volume_summary(data: dict[str, Any]) -> str:

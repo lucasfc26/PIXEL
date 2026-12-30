@@ -102,6 +102,15 @@ class PixelDesktop:
         self.settings.llm.temperature = float(stored.value("llm/temperature", self.settings.llm.temperature))
         self.settings.memory.extract_facts = stored.value("memory/extract_facts", self.settings.memory.extract_facts, bool)
         self.assistant.tools_enabled = stored.value("tools/enabled", True, bool)
+        stored_voice = stored.value("tts/voice", self.settings.tts.voice)
+        voice_control = getattr(self.assistant, "voice_control", None)
+        if voice_control is not None:
+            voice_control.bind_persist(lambda voice_id: desktop_settings().setValue("tts/voice", voice_id))
+            if stored_voice:
+                try:
+                    voice_control.set_voice(str(stored_voice))
+                except FileNotFoundError:
+                    pass
         if self.assistant.memory is not None:
             self.assistant.memory.settings.extract_facts = self.settings.memory.extract_facts
         if not always_on_top:
@@ -152,6 +161,9 @@ class PixelDesktop:
         self.settings.llm.temperature = float(payload["temperature"])
         self.settings.memory.extract_facts = bool(payload["extract_facts"])
         self.assistant.tools_enabled = bool(payload["tools_enabled"])
+        voice_control = getattr(self.assistant, "voice_control", None)
+        if voice_control is not None and payload.get("tts_voice"):
+            voice_control.set_voice(str(payload["tts_voice"]))
         if self.assistant.memory is not None:
             self.assistant.memory.settings.extract_facts = self.settings.memory.extract_facts
         set_startup_enabled(bool(payload["start_with_windows"]))

@@ -11,6 +11,7 @@ from core.assistant.service import AssistantService
 from core.memory.service import MemoryService
 from core.personality.loader import load_personality
 from core.tools.catalog import build_default_registry
+from core.tools.voice import VoiceControl
 from desktop.cli import run_text_chat
 from desktop.voice_cli import run_voice_chat
 from infrastructure.configuration.loader import load_settings
@@ -61,8 +62,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         client.ensure_model()
         memory = MemoryService(settings.memory, client)
-        tools = build_default_registry(memory)
+        voice = VoiceControl(settings)
+        tools = build_default_registry(memory, voice)
         assistant = AssistantService(settings, personality, client, memory=memory, tools=tools)
+        assistant.voice_control = voice
         if args.chat and not args.voice:
             return run_text_chat(assistant)
         if args.voice:

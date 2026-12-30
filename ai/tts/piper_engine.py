@@ -26,6 +26,17 @@ class PiperEngine:
         )
         logger.info("Piper carregado: %s", model_path.name)
 
+    def reload(self) -> None:
+        model_path = Path(self.settings.model_path)
+        if not model_path.exists():
+            raise FileNotFoundError(f"Voz Piper não encontrada: {model_path}")
+        self._voice = PiperVoice.load(model_path)
+        self._config = SynthesisConfig(
+            volume=self.settings.volume,
+            length_scale=self.settings.length_scale,
+        )
+        logger.info("Piper recarregado: %s", model_path.name)
+
     @property
     def sample_rate(self) -> int:
         return self.settings.sample_rate

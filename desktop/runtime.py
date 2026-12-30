@@ -32,6 +32,9 @@ class VoiceWorker(QObject):
                 on_event=self._forward,
                 verbose=False,
             )
+            voice_control = getattr(self.assistant, "voice_control", None)
+            if voice_control is not None:
+                voice_control.bind(self.loop.tts.reload)
             self.event.emit("ready", {"microphone": microphone})
             self.loop.run()
         except Exception as exc:  # noqa: BLE001
@@ -72,6 +75,10 @@ class VoiceWorker(QObject):
                 self.settings.audio.sample_rate * self.settings.vad.end_silence_ms / 1000
             )
             self.loop.vad.threshold = self.settings.vad.threshold
+
+    def reload_voice(self) -> None:
+        if self.loop is not None:
+            self.loop.tts.reload()
 
 
 class VoiceRuntime(QObject):
@@ -118,3 +125,7 @@ class VoiceRuntime(QObject):
     def apply_voice_settings(self, payload: dict) -> None:
         if self.worker is not None:
             self.worker.apply_voice_settings(payload)
+
+    def reload_voice(self) -> None:
+        if self.worker is not None:
+            self.worker.reload_voice()

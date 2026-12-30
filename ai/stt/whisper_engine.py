@@ -52,9 +52,29 @@ class WhisperEngine:
         if prompt and _normalize(text) == _normalize(prompt):
             logger.info("Transcrição descartada por eco do prompt inicial.")
             return ""
+        text = _correct_transcript(text)
         logger.info("Transcrição: %s", text)
         return text
 
 
 def _normalize(text: str) -> str:
     return " ".join(text.lower().replace(".", " ").replace(",", " ").split())
+
+
+def _correct_transcript(text: str) -> str:
+    replacements = (
+        ("quantidade de berrando", "quantidade de memória"),
+        ("berrando o sistema", "memória do sistema"),
+        ("pique-se", "PIXEL"),
+        ("pique se", "PIXEL"),
+        ("calculador", "calculadora"),
+    )
+    corrected = text
+    lowered = corrected.lower()
+    for source, target in replacements:
+        if source == "calculador" and "calculadora" in lowered:
+            continue
+        if source in lowered:
+            corrected = corrected.replace(source, target).replace(source.capitalize(), target)
+            lowered = corrected.lower()
+    return corrected

@@ -28,13 +28,14 @@ def test_live_assistant_uses_system_tool() -> None:
             client,
             tools=build_default_registry(),
         )
-        result = assistant.reply("Quanto de RAM este computador tem agora? Responda com o número real.")
+        result = assistant.reply("Me passa aí a quantidade de berrando o sistema")
         status = system_status()
-        used = str(int(status["ram_used_mb"])) if status["ram_used_mb"] is not None else ""
-        total = str(int(status["ram_total_mb"])) if status["ram_total_mb"] is not None else ""
+        used_gb = str(round(float(status["ram_used_mb"]) / 1024, 1)).replace(".", "")
+        total_gb = str(round(float(status["ram_total_mb"]) / 1024, 1)).replace(".", "")
         text = result.text.replace(".", "").replace(",", "")
         assert result.text.strip()
-        assert used[:3] in text or total[:3] in text or "RAM" in result.text.upper()
+        assert used_gb[:2] in text or total_gb[:2] in text
+        assert "6,5" not in result.text and "6.5" not in result.text
     finally:
         client.close()
 

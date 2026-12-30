@@ -97,6 +97,8 @@ Entregável: PIXEL executando tarefas autorizadas.
 
 Status: **concluída, aguardando revisão**
 
+Correções da revisão: ferramentas em todo turno útil, RAM real mesmo com fala truncada, troca verdadeira entre Faber e Dii, e memória sem medições inventadas.
+
 - [x] Refinamento visual
 - [x] Otimização
 - [x] Configurações completas

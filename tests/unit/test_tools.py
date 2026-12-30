@@ -50,7 +50,13 @@ def test_tool_intent_and_confirmation_words() -> None:
     assert confirmation_reply("não") == "no"
     assert direct_intent("Abre para mim a calculadora.") == ("open_application", {"name": "calculadora"})
     assert direct_intent("É calculadora aí, cara.") == ("open_application", {"name": "calculadora"})
+    assert direct_intent("para mim é calculador") == ("open_application", {"name": "calculadora"})
     assert direct_intent("que o de memória RAM está consumindo.") == ("get_system_status", {})
+    assert direct_intent("Me passa aí a quantidade de berrando o sistema") == ("get_system_status", {})
+    assert direct_intent("Eu quero que você use a voz do Faber de novo.") == ("set_voice", {"name": "faber"})
+    from ai.stt.whisper_engine import _correct_transcript
+
+    assert "memória" in _correct_transcript("Me passa aí a quantidade de berrando o sistema")
 
 
 def test_custom_tool_timeout_and_types() -> None:

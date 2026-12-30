@@ -28,6 +28,13 @@ HINTS = (
     "programa",
     "bloco de notas",
     "calculadora",
+    "calculador",
+    "memória",
+    "memoria",
+    "sistema",
+    "voz",
+    "faber",
+    "dii",
     "histórico",
     "historico",
     "memória do computador",
@@ -44,8 +51,12 @@ def direct_intent(text: str) -> tuple[str, dict] | None:
     """Map clear spoken commands to a registered tool, without waiting for the LLM."""
     lowered = text.lower()
     wants_open = any(word in lowered for word in ("abre", "abrir", "abra", "abre pra", "abre para"))
-    if "calculadora" in lowered or "calculator" in lowered:
+    if "calculadora" in lowered or "calculador" in lowered or "calculator" in lowered:
         return "open_application", {"name": "calculadora"}
+    if any(token in lowered for token in ("faber", "voz masculina", "voz do homem")):
+        return "set_voice", {"name": "faber"}
+    if any(token in lowered for token in ("dii", "voz feminina", "voz de mulher")):
+        return "set_voice", {"name": "dii"}
     if wants_open and ("bloco de notas" in lowered or "notepad" in lowered):
         return "open_application", {"name": "bloco de notas"}
     if wants_open and "paint" in lowered:
@@ -54,7 +65,26 @@ def direct_intent(text: str) -> tuple[str, dict] | None:
         return "open_application", {"name": "explorador"}
     if any(
         token in lowered
-        for token in ("ram", "cpu", "gpu", "vram", "disco", "temperatura", "memória ram", "memoria ram")
+        for token in (
+            "ram",
+            "cpu",
+            "gpu",
+            "vram",
+            "disco",
+            "temperatura",
+            "memória ram",
+            "memoria ram",
+            "memória do sistema",
+            "memoria do sistema",
+            "quantidade de memória",
+            "quantidade de memoria",
+        )
+    ) or (
+        "sistema" in lowered
+        and any(token in lowered for token in ("quantidade", "quanto", "uso", "usando", "gb", "memór", "memoria"))
+    ) or (
+        any(token in lowered for token in ("gb", "gigas"))
+        and any(token in lowered for token in ("uso", "usando", "memór", "memoria", "ram"))
     ):
         return "get_system_status", {}
     if "volume" in lowered or "som" in lowered:

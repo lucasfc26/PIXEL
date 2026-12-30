@@ -84,4 +84,7 @@
 - [x] Testes de estabilidade
 - [x] Empacotamento
 - [x] Instalador
+- [x] Ferramentas autorizadas em todo turno útil
+- [x] RAM real mesmo com fala truncada
+- [x] Troca real entre as vozes Faber e Dii
 - [ ] FASE 6 revisada pelo responsável

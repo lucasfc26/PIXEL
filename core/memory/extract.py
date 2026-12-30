@@ -63,5 +63,18 @@ def _keep_fact(fact: str) -> bool:
         "memória ram",
         "memoria ram",
         "dentro do normal",
+        "gb de ram",
+        "total de memória",
+        "total de memoria",
+        "gb de ram total",
+        "gb em uso",
+        "gb estão",
+        "gb estao",
+        "memória em uso",
+        "memoria em uso",
+        "memória livre",
+        "memoria livre",
+        "voz do faber",
+        "voz do dii",
     )
     return not any(token in lowered for token in blocked)

@@ -47,20 +47,20 @@ Na FASE 2, a carga do modelo levou 1.59 s e a transcrição de 3.5 s de áudio l
 
 ## TTS
 
-Voz atual: `pt_BR-dii-high` (feminina)
+Voz atual: `pt_BR-faber-medium` (masculina)
 
 Arquivos:
 
-- `E:/PIXEL-models/piper/pt_BR-dii-high.onnx`
-- `E:/PIXEL-models/piper/pt_BR-dii-high.onnx.json`
+- `E:/PIXEL-models/piper/pt_BR-faber-medium.onnx`
+- `E:/PIXEL-models/piper/pt_BR-faber-medium.onnx.json`
 
-A voz anterior `pt_BR-faber-medium` permanece em disco.
+A voz feminina `pt_BR-dii-high` permanece instalada e pode ser escolhida nas configurações ou pelo pedido de voz.
 
 Licença do dataset: CC0. O pacote `piper-tts` 1.9.3 é GPL-3.0-or-later.
 
 Outras candidatas oficiais: `pt_BR-cadu-medium`, `pt_BR-jeff-medium`, `pt_BR-edresson-medium`. Todas as vozes `pt_BR` oficiais do Piper são masculinas.
 
-A voz feminina Dii (`pt_BR-dii`) existe fora do catálogo oficial e não está instalada em `E:\PIXEL-models`. O PIXEL não baixa modelos automaticamente.
+O PIXEL não baixa modelos automaticamente.
 
 ## Embeddings
 

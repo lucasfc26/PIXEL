@@ -15,7 +15,7 @@ O PIXEL executa ações no computador do usuário. O modelo de linguagem não re
 
 ## Categorias
 
-**Automático:** consultas, abrir aplicativo autorizado, ajustar volume.
+**Automático:** consultas, abrir aplicativo autorizado, ajustar volume, listar e trocar vozes já instaladas.
 
 **Confirmação:** excluir ou modificar arquivos importantes, alterar configurações, executar scripts, encerrar processos sensíveis.
 

@@ -37,7 +37,7 @@ O Ollama precisa estar em execução. Os modelos de voz ficam em `E:\PIXEL-model
 python main.py
 ```
 
-O overlay usa o microfone padrão do Windows. O botão `Mic` silencia ou religa a conversa. Clique na esfera ou use `Ctrl+Shift+Space` para abrir o painel. A bandeja do sistema permite reabrir, configurar ou encerrar o PIXEL.
+O overlay usa o microfone padrão do Windows. O botão `Mic` silencia ou religa a conversa. Clique na esfera ou use `Ctrl+Shift+Space` para abrir o painel. A bandeja do sistema permite reabrir, configurar ou encerrar o PIXEL. A voz padrão é Faber; Dii continua disponível nas configurações.
 
 ## Conversa por voz no terminal
 

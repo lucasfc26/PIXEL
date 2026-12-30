@@ -34,7 +34,7 @@ class LlmSettings(BaseModel):
     model: str = "qwen2.5:7b-instruct-q4_K_M"
     fallback_model: str = "qwen3.5:4b"
     context_tokens: int = 4096
-    temperature: float = 0.7
+    temperature: float = 0.4
     stream: bool = True
     timeout_seconds: int = 180
     max_loaded_models: int = 1
@@ -62,8 +62,8 @@ class SttSettings(BaseModel):
 
 class TtsSettings(BaseModel):
     engine: str = "piper"
-    voice: str = "pt_BR-dii-high"
-    model_path: str = "E:/PIXEL-models/piper/pt_BR-dii-high.onnx"
+    voice: str = "pt_BR-faber-medium"
+    model_path: str = "E:/PIXEL-models/piper/pt_BR-faber-medium.onnx"
     sample_rate: int = 22050
     volume: float = 1.0
     length_scale: float = 1.0

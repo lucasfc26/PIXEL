@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.1] — 2026-12-30
+
+### Fixed
+
+- O PIXEL consulta o computador em todo turno que não seja cumprimento curto e só fala números depois do resultado real da ferramenta.
+- Frases truncadas de RAM, como "quantidade de berrando o sistema", passam a consultar o estado verdadeiro da máquina.
+- A troca de voz entre Faber e Dii agora recarrega o Piper de verdade.
+- A memória deixa de gravar medições passageiras de RAM e afirmações falsas de troca de voz.
+- A voz padrão voltou a ser `pt_BR-faber-medium`. A temperatura padrão caiu para 0.4.
+
 ## [0.6.0] — 2026-12-30
 
 ### Added

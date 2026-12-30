@@ -75,6 +75,12 @@ class SettingsDialog(QDialog):
         for index, name in list_output_devices():
             self.output.addItem(f"{name} ({index})", index)
         self._select_device(self.output, stored.value("audio/output_device", settings.audio.output_device))
+        self.tts_voice = QComboBox()
+        self.tts_voice.addItem("Faber masculina", "pt_BR-faber-medium")
+        self.tts_voice.addItem("Dii feminina", "pt_BR-dii-high")
+        current_voice = str(stored.value("tts/voice", settings.tts.voice))
+        voice_index = self.tts_voice.findData(current_voice)
+        self.tts_voice.setCurrentIndex(voice_index if voice_index >= 0 else 0)
         voice_form.addRow("Volume", self.volume)
         voice_form.addRow("Velocidade da fala", self.speed)
         voice_form.addRow("Sensibilidade do VAD", self.vad)
@@ -82,6 +88,7 @@ class SettingsDialog(QDialog):
         voice_form.addRow(self.barge_in)
         voice_form.addRow("Microfone", self.microphone)
         voice_form.addRow("Saída de áudio", self.output)
+        voice_form.addRow("Voz do PIXEL", self.tts_voice)
         tabs.addTab(voice, "Voz")
 
         intelligence = QWidget()
@@ -170,6 +177,7 @@ class SettingsDialog(QDialog):
             "temperature": self.temperature.value() / 100,
             "extract_facts": self.extract_facts.isChecked(),
             "tools_enabled": self.tools_enabled.isChecked(),
+            "tts_voice": self.tts_voice.currentData(),
         }
         stored = desktop_settings()
         stored.setValue("desktop/always_on_top", payload["always_on_top"])
@@ -188,6 +196,7 @@ class SettingsDialog(QDialog):
         stored.setValue("llm/temperature", payload["temperature"])
         stored.setValue("memory/extract_facts", payload["extract_facts"])
         stored.setValue("tools/enabled", payload["tools_enabled"])
+        stored.setValue("tts/voice", payload["tts_voice"])
         stored.sync()
         self.applied.emit(payload)
         self.accept()

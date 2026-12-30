@@ -38,6 +38,8 @@ def test_parse_facts_reads_json_payload() -> None:
     assert facts == ["O usuário prefere respostas curtas."]
     invented = parse_facts('{"facts": ["O processo codex.exe está consumindo RAM.", "O usuário prefere respostas curtas."]}')
     assert invented == ["O usuário prefere respostas curtas."]
+    snapshot = parse_facts('{"facts": ["O sistema tem 16 GB de RAM total, com 6,5 GB em uso.", "O usuário prefere respostas curtas."]}')
+    assert snapshot == ["O usuário prefere respostas curtas."]
 
 
 def test_memory_service_builds_untrusted_context(tmp_path: Path) -> None:
