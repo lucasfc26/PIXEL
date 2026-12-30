@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from core.tools.catalog import build_default_registry
-from core.tools.intent import confirmation_reply, looks_like_tool_request
+from core.tools.intent import confirmation_reply, direct_intent, looks_like_tool_request
 from core.tools.registry import ToolRegistry
 from core.tools.types import PermissionLevel, ToolParameter, ToolResult, ToolSpec
 from integrations.windows.files.sandbox import resolve_authorized
@@ -48,6 +48,8 @@ def test_tool_intent_and_confirmation_words() -> None:
     assert not looks_like_tool_request("Oi, tudo bem?")
     assert confirmation_reply("sim") == "yes"
     assert confirmation_reply("não") == "no"
+    assert direct_intent("Abre para mim a calculadora.") == ("open_application", {"name": "calculadora"})
+    assert direct_intent("que o de memória RAM está consumindo.") == ("get_system_status", {})
 
 
 def test_custom_tool_timeout_and_types() -> None:

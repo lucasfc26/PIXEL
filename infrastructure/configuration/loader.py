@@ -62,8 +62,8 @@ class SttSettings(BaseModel):
 
 class TtsSettings(BaseModel):
     engine: str = "piper"
-    voice: str = "pt_BR-faber-medium"
-    model_path: str = "E:/PIXEL-models/piper/pt_BR-faber-medium.onnx"
+    voice: str = "pt_BR-dii-high"
+    model_path: str = "E:/PIXEL-models/piper/pt_BR-dii-high.onnx"
     sample_rate: int = 22050
     volume: float = 1.0
     length_scale: float = 1.0
@@ -75,6 +75,7 @@ class VadSettings(BaseModel):
     threshold: float = 0.5
     barge_in_threshold: float = 0.82
     barge_in_chunks: int = 6
+    barge_in_enabled: bool = True
     end_silence_ms: int = 650
     min_speech_ms: int = 250
     max_segment_seconds: int = 15

@@ -60,6 +60,19 @@ class VoiceWorker(QObject):
             self.loop.tts.settings.volume = volume
             self.loop.player.volume = volume
 
+    def apply_voice_settings(self, payload: dict) -> None:
+        self.settings.tts.length_scale = float(payload["length_scale"])
+        self.settings.vad.threshold = float(payload["vad_threshold"])
+        self.settings.vad.end_silence_ms = int(payload["end_silence_ms"])
+        self.settings.vad.barge_in_enabled = bool(payload["barge_in"])
+        if self.loop is not None:
+            self.loop.tts.settings.length_scale = self.settings.tts.length_scale
+            self.loop.tts._config.length_scale = self.settings.tts.length_scale
+            self.loop.collector.end_silence_samples = int(
+                self.settings.audio.sample_rate * self.settings.vad.end_silence_ms / 1000
+            )
+            self.loop.vad.threshold = self.settings.vad.threshold
+
 
 class VoiceRuntime(QObject):
     event = Signal(str, object)
@@ -101,3 +114,7 @@ class VoiceRuntime(QObject):
     def set_volume(self, volume: float) -> None:
         if self.worker is not None:
             self.worker.set_volume(volume)
+
+    def apply_voice_settings(self, payload: dict) -> None:
+        if self.worker is not None:
+            self.worker.apply_voice_settings(payload)

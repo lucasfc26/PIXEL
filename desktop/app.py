@@ -9,11 +9,13 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication
 
 from core.assistant.service import AssistantService
+from desktop.diagnostics.panel import DiagnosticsPanel
 from desktop.hotkeys import GlobalHotkey
 from desktop.overlay.window import OverlayWindow
 from desktop.position import desktop_settings, restore_position, save_position
 from desktop.runtime import VoiceRuntime
 from desktop.settings.dialog import SettingsDialog
+from desktop.startup import set_startup_enabled
 from desktop.theme import STATE_LABELS
 from desktop.tray.icon import TrayController
 from desktop.windows.panel import ExpandedPanel
@@ -28,6 +30,7 @@ class PixelDesktop:
         size = int(stored.value("overlay/size", settings.desktop.overlay_size))
         self.overlay = OverlayWindow(size=size)
         self.panel = ExpandedPanel()
+        self.diagnostics = DiagnosticsPanel(settings)
         self.tray = TrayController()
         self.runtime = VoiceRuntime(settings, assistant)
         self.hotkey = GlobalHotkey(settings.desktop.hotkey)
@@ -68,9 +71,11 @@ class PixelDesktop:
         self.panel.memories_requested.connect(self._show_memories)
         self.panel.memory_delete_requested.connect(self._delete_memory)
         self.panel.settings_requested.connect(self.open_settings)
+        self.panel.diagnostics_requested.connect(self.open_diagnostics)
         self.tray.show_requested.connect(self._show_overlay)
         self.tray.expand_requested.connect(self._show_panel)
         self.tray.settings_requested.connect(self.open_settings)
+        self.tray.diagnostics_requested.connect(self.open_diagnostics)
         self.tray.quit_requested.connect(QApplication.instance().quit)
         self.hotkey.activated.connect(self.toggle_panel)
 
@@ -88,6 +93,17 @@ class PixelDesktop:
         self.settings.tts.volume = volume
         self.settings.audio.input_device = None if input_device in {None, "", "None"} else int(input_device)
         self.settings.audio.output_device = None if output_device in {None, "", "None"} else int(output_device)
+        start_minimized = stored.value("desktop/start_minimized", self.settings.desktop.start_minimized, bool)
+        self.settings.desktop.start_minimized = bool(start_minimized)
+        self.settings.tts.length_scale = float(stored.value("tts/length_scale", self.settings.tts.length_scale))
+        self.settings.vad.threshold = float(stored.value("vad/threshold", self.settings.vad.threshold))
+        self.settings.vad.end_silence_ms = int(stored.value("vad/end_silence_ms", self.settings.vad.end_silence_ms))
+        self.settings.vad.barge_in_enabled = stored.value("vad/barge_in", True, bool)
+        self.settings.llm.temperature = float(stored.value("llm/temperature", self.settings.llm.temperature))
+        self.settings.memory.extract_facts = stored.value("memory/extract_facts", self.settings.memory.extract_facts, bool)
+        self.assistant.tools_enabled = stored.value("tools/enabled", True, bool)
+        if self.assistant.memory is not None:
+            self.assistant.memory.settings.extract_facts = self.settings.memory.extract_facts
         if not always_on_top:
             self.overlay.apply_flags(False)
 
@@ -95,6 +111,7 @@ class PixelDesktop:
         self.runtime.set_microphone_enabled(enabled)
         self.panel.set_microphone_enabled(enabled)
         self.overlay.set_microphone_enabled(enabled)
+        self.diagnostics.set_microphone_enabled(enabled)
         if enabled:
             self._set_state("idle")
         else:
@@ -105,6 +122,11 @@ class PixelDesktop:
             self.panel.hide()
         else:
             self._show_panel()
+
+    def open_diagnostics(self) -> None:
+        self.diagnostics.refresh()
+        self.diagnostics.show()
+        self.diagnostics.raise_()
 
     def open_settings(self) -> None:
         dialog = SettingsDialog(self.settings, self.panel if self.panel.isVisible() else self.overlay)
@@ -123,8 +145,16 @@ class PixelDesktop:
         self.overlay.orb.set_animations_enabled(bool(payload["animations"]))
         self.overlay.apply_flags(bool(payload["always_on_top"]))
         self.runtime.set_volume(float(payload["volume"]))
+        self.runtime.apply_voice_settings(payload)
         self.settings.audio.input_device = payload["input_device"]
         self.settings.audio.output_device = payload["output_device"]
+        self.settings.desktop.start_minimized = bool(payload["start_minimized"])
+        self.settings.llm.temperature = float(payload["temperature"])
+        self.settings.memory.extract_facts = bool(payload["extract_facts"])
+        self.assistant.tools_enabled = bool(payload["tools_enabled"])
+        if self.assistant.memory is not None:
+            self.assistant.memory.settings.extract_facts = self.settings.memory.extract_facts
+        set_startup_enabled(bool(payload["start_with_windows"]))
         restore_position(self.overlay)
         self.overlay.show()
         self.hotkey.unregister(int(self.overlay.winId()))
@@ -213,6 +243,11 @@ class PixelDesktop:
             microphone = str(data.get("microphone", "microfone padrão"))
             self.overlay.hint.setText(microphone.split("(")[0].strip()[:22] or "PIXEL")
             self._set_state("idle")
+        elif kind == "metrics":
+            self.diagnostics.set_metrics(
+                stt_seconds=data.get("stt_seconds"),
+                llm_seconds=data.get("llm_seconds"),
+            )
         elif kind == "mic":
             enabled = bool(data.get("enabled", True))
             self.panel.set_microphone_enabled(enabled)

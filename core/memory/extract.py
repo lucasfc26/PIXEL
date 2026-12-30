@@ -51,4 +51,17 @@ def parse_facts(raw: str) -> list[str]:
         text = " ".join(str(item).split()).strip()
         if len(text) >= 4:
             cleaned.append(text)
-    return cleaned
+    return [fact for fact in cleaned if _keep_fact(fact)]
+
+
+def _keep_fact(fact: str) -> bool:
+    lowered = fact.lower()
+    blocked = (
+        ".exe",
+        "processo",
+        "consumo de ram",
+        "memória ram",
+        "memoria ram",
+        "dentro do normal",
+    )
+    return not any(token in lowered for token in blocked)

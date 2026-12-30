@@ -115,7 +115,9 @@ class VoiceLoop:
     def _handle_utterance(self, audio: np.ndarray) -> None:
         self._emit("state", {"state": "processing"})
         print("Transcrevendo...")
+        started = __import__("time").perf_counter()
         text = self.stt.transcribe(audio, self.settings.audio.sample_rate)
+        self._emit("metrics", {"stt_seconds": __import__("time").perf_counter() - started})
         if not text:
             print("Não entendi. Pode repetir?")
             self._emit("error", {"message": "Não entendi. Pode repetir?"})
@@ -136,6 +138,7 @@ class VoiceLoop:
         print(f"{self.assistant.personality.name}: ", end="", flush=True)
         interrupted = False
         assembled: list[str] = []
+        reply_started = __import__("time").perf_counter()
         try:
             for event in self.assistant.stream_reply(user_text, cancel_event=cancel_event):
                 if self._interrupt.is_set():
@@ -166,6 +169,7 @@ class VoiceLoop:
                 print("Interrompido. Pode falar.")
                 self._emit("interrupted", {})
             else:
+                self._emit("metrics", {"llm_seconds": __import__("time").perf_counter() - reply_started})
                 self._emit("assistant_done", {"text": "".join(assembled).strip()})
 
     def _play_segment(self, text: str, cancel_event: Event) -> bool:
@@ -211,7 +215,7 @@ class VoiceLoop:
         return True
 
     def _detect_barge_in(self) -> bool:
-        if not self._mic_enabled.is_set():
+        if not self._mic_enabled.is_set() or not self.settings.vad.barge_in_enabled:
             return False
         triggered = False
         while True:

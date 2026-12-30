@@ -81,7 +81,7 @@ Entregável: PIXEL com memória entre sessões.
 
 ## FASE 5 — Windows tools
 
-Status: **concluída, aguardando revisão**
+Status: **concluída**
 
 - [x] Registry
 - [x] Permissões
@@ -95,7 +95,18 @@ Entregável: PIXEL executando tarefas autorizadas.
 
 ## FASE 6 — Experiência final
 
-Status: **não iniciada**
+Status: **concluída, aguardando revisão**
+
+- [x] Refinamento visual
+- [x] Otimização
+- [x] Configurações completas
+- [x] Inicialização automática
+- [x] Diagnóstico
+- [x] Testes de estabilidade
+- [x] Empacotamento
+- [x] Instalador
+
+Entregável: PIXEL pronto para utilização diária.
 
 ## Futuro — PIXEL Skills
 

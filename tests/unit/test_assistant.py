@@ -78,9 +78,6 @@ def test_assistant_injects_tool_results_as_data() -> None:
     )
 
     class ToolAwareClient(FakeClient):
-        def chat_once(self, messages, tools=None, model=None):
-            return ChatResult(text="", model="fake", tool_calls=[])
-
         def stream_chat(self, messages: list[ChatMessage], cancel_event=None) -> Iterator[StreamEvent]:
             assert any("Dados de ferramenta" in message.content for message in messages)
             yield from super().stream_chat(messages, cancel_event)

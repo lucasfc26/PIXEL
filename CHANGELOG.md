@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0] — 2026-12-30
+
+### Added
+
+- Configurações completas, diagnóstico, inicialização com o Windows, pacote e instalador de atalho.
+- Voz feminina `pt_BR-dii-high`.
+
+### Fixed
+
+- Pedidos claros como abrir a calculadora e consultar RAM agora executam a ferramenta de verdade.
+- A memória deixa de gravar processos inventados pelo modelo.
+
 ## [0.5.0] — 2026-12-30
 
 ### Added

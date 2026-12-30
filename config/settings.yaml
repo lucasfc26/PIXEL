@@ -33,8 +33,8 @@ stt:
 
 tts:
   engine: piper
-  voice: pt_BR-faber-medium
-  model_path: E:/PIXEL-models/piper/pt_BR-faber-medium.onnx
+  voice: pt_BR-dii-high
+  model_path: E:/PIXEL-models/piper/pt_BR-dii-high.onnx
   sample_rate: 22050
   volume: 1.0
   length_scale: 1.0

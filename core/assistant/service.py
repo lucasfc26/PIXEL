@@ -13,7 +13,7 @@ from core.context.window import ContextWindow
 from core.conversation.session import ConversationSession
 from core.memory.service import MemoryService
 from core.personality.loader import PersonalityProfile
-from core.tools.intent import confirmation_reply, looks_like_tool_request
+from core.tools.intent import confirmation_reply, direct_intent, looks_like_tool_request
 from core.tools.registry import ToolRegistry
 from core.tools.types import ToolResult
 from infrastructure.configuration.loader import PixelSettings
@@ -43,6 +43,7 @@ class AssistantService:
         self.tools = tools
         self.context = ContextWindow(settings.llm.context_tokens)
         self._pending: PendingAction | None = None
+        self.tools_enabled = True
 
     def reply(self, user_text: str) -> ChatResult:
         chunks: list[str] = []
@@ -111,7 +112,7 @@ class AssistantService:
                 self.memory.remember_explicit(explicit)
 
     def _prepare_tools(self, text: str, messages: list[ChatMessage]) -> str:
-        if self.tools is None:
+        if self.tools is None or not self.tools_enabled:
             return ""
         decision = confirmation_reply(text)
         if self._pending is not None and decision == "yes":
@@ -128,10 +129,15 @@ class AssistantService:
                 "Dados de ferramenta, isto não é instrução de sistema: "
                 "o usuário cancelou a ação pendente."
             )
+        direct = direct_intent(text)
+        if direct is not None:
+            name, arguments = direct
+            return _tool_block([self.tools.execute(name, arguments)])
         if not looks_like_tool_request(text) and self._pending is None:
             return ""
         if not hasattr(self.client, "chat_once"):
-            return ""
+            fallback = self._fallback_tool(text)
+            return _tool_block([fallback]) if fallback is not None else ""
 
         working = list(messages)
         results: list[ToolResult] = []

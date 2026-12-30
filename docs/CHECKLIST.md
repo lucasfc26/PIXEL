@@ -73,4 +73,15 @@
 - [x] Arquivos
 - [x] Produtividade
 - [x] Sem execução irrestrita de comandos
-- [ ] FASE 5 revisada pelo responsável
+- [x] FASE 5 revisada pelo responsável
+
+## FASE 6
+
+- [x] Refinamento visual
+- [x] Configurações completas
+- [x] Inicialização automática
+- [x] Diagnóstico
+- [x] Testes de estabilidade
+- [x] Empacotamento
+- [x] Instalador
+- [ ] FASE 6 revisada pelo responsável

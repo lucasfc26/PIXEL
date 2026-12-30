@@ -14,9 +14,9 @@ Leia `docs/MASTER_SPEC.md` e `docs/ROADMAP.md` antes de alterar o código.
 
 ## Fase atual
 
-FASE 5 — Windows tools, aguardando revisão.
+FASE 6 — Experiência final, aguardando revisão.
 
-A FASE 6 só começa depois da validação das ferramentas do Windows.
+O roadmap principal termina nesta fase. Skills futuras continuam reservadas.
 
 ## Restrições
 

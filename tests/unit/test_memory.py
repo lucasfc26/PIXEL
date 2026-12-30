@@ -36,6 +36,8 @@ def test_local_embeddings_rank_related_text_higher() -> None:
 def test_parse_facts_reads_json_payload() -> None:
     facts = parse_facts('Claro.\n{"facts": ["O usuário prefere respostas curtas.", "x"]}')
     assert facts == ["O usuário prefere respostas curtas."]
+    invented = parse_facts('{"facts": ["O processo codex.exe está consumindo RAM.", "O usuário prefere respostas curtas."]}')
+    assert invented == ["O usuário prefere respostas curtas."]
 
 
 def test_memory_service_builds_untrusted_context(tmp_path: Path) -> None:

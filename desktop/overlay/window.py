@@ -96,6 +96,18 @@ class OverlayWindow(QWidget):
     def set_state(self, state: str, message: str | None = None) -> None:
         self.orb.set_state(state)
         self.status.setText(message or STATE_LABELS.get(state, state))
+        colors = {
+            "idle": "#E8F4FF",
+            "listening": "#3EE0FF",
+            "processing": "#8AA4C2",
+            "speaking": "#7CFFB2",
+            "error": "#FFB020",
+        }
+        color = colors.get(state, "#E8F4FF")
+        self.status.setStyleSheet(
+            f"color: {color}; font-size: 11px; background: rgba(4, 9, 16, 170);"
+            "border-radius: 8px; padding: 2px 8px;"
+        )
 
     def set_level(self, rms: float) -> None:
         self.orb.set_level(rms)

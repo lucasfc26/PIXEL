@@ -37,3 +37,34 @@ def test_live_assistant_uses_system_tool() -> None:
         assert used[:3] in text or total[:3] in text or "RAM" in result.text.upper()
     finally:
         client.close()
+
+
+@pytest.mark.skipif(not ollama_is_running(), reason="Ollama não está em execução")
+def test_live_assistant_opens_calculator() -> None:
+    import time
+
+    from integrations.windows.system.monitor import list_processes
+
+    settings = load_settings()
+    client = OllamaClient(settings.llm)
+    try:
+        assistant = AssistantService(
+            settings,
+            load_personality(),
+            client,
+            tools=build_default_registry(),
+        )
+        result = assistant.reply("Abre a calculadora.")
+        time.sleep(1.2)
+        names = [str(item["name"]).lower() for item in list_processes(limit=50, query="calc")]
+        assert result.text.strip()
+        assert any("calc" in name for name in names)
+        assert "placeholder" not in result.text.lower()
+    finally:
+        client.close()
+        from integrations.windows.applications.manager import close_application
+
+        try:
+            close_application("calc")
+        except Exception:
+            pass

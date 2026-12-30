@@ -6,9 +6,9 @@ Assistente pessoal local para Windows 11. O PIXEL conversa em português, manté
 
 ## Status
 
-Fase atual: **FASE 5 — Windows tools**.
+Fase atual: **FASE 6 — Experiência final**.
 
-O PIXEL fica residente no Windows, conversa por voz ou texto, guarda memória entre sessões e executa tarefas autorizadas, offline.
+O PIXEL fica residente no Windows, conversa por voz ou texto, guarda memória, executa tarefas autorizadas e pode iniciar com o sistema, offline.
 
 ## Requisitos
 

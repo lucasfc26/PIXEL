@@ -8,8 +8,11 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtWidgets import QApplication
 
+from desktop.diagnostics.panel import DiagnosticsPanel
 from desktop.hotkeys import parse_hotkey
 from desktop.overlay.window import OverlayWindow
+from desktop.settings.dialog import SettingsDialog
+from desktop.startup import startup_command
 from desktop.theme import STATE_LABELS
 from desktop.windows.panel import ExpandedPanel
 from infrastructure.configuration.loader import load_settings
@@ -59,3 +62,15 @@ def test_overlay_states_and_panel(qapp: QApplication) -> None:
     assert panel.memory_list.item(0).text() == "O usuário usa Windows 11"
     overlay.close()
     panel.close()
+
+
+def test_settings_dialog_and_diagnostics(qapp: QApplication) -> None:
+    settings = load_settings()
+    dialog = SettingsDialog(settings)
+    diagnostics = DiagnosticsPanel(settings)
+    diagnostics.refresh()
+    assert dialog.start_with_windows.text()
+    assert "RAM:" in diagnostics.body.text()
+    assert "main.py" in startup_command()
+    dialog.close()
+    diagnostics.close()

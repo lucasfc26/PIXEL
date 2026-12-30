@@ -47,12 +47,14 @@ Na FASE 2, a carga do modelo levou 1.59 s e a transcrição de 3.5 s de áudio l
 
 ## TTS
 
-Voz escolhida na FASE 2: `pt_BR-faber-medium`
+Voz atual: `pt_BR-dii-high` (feminina)
 
 Arquivos:
 
-- `E:/PIXEL-models/piper/pt_BR-faber-medium.onnx`
-- `E:/PIXEL-models/piper/pt_BR-faber-medium.onnx.json`
+- `E:/PIXEL-models/piper/pt_BR-dii-high.onnx`
+- `E:/PIXEL-models/piper/pt_BR-dii-high.onnx.json`
+
+A voz anterior `pt_BR-faber-medium` permanece em disco.
 
 Licença do dataset: CC0. O pacote `piper-tts` 1.9.3 é GPL-3.0-or-later.
 
