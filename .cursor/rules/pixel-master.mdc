@@ -1,0 +1,19 @@
+---
+description: Protocolo permanente de desenvolvimento do PIXEL
+alwaysApply: true
+---
+
+# PIXEL — regras de trabalho
+
+O documento mestre é `docs/MASTER_SPEC.md`. Consulte-o antes de implementar.
+
+- Trabalhe uma fase por vez. Não implemente o roadmap inteiro de uma só vez.
+- Comece cada fase descrevendo o que será feito. Só avance com validação da fase atual.
+- Não marque tarefa como concluída sem implementação e teste real.
+- Não baixe modelos automaticamente. Modelos ficam fora do Git.
+- Não use APIs pagas nem serviços de nuvem. O PIXEL é 100% offline.
+- Não permita execução arbitrária de código ou comandos pelo LLM.
+- Preserve a separação entre desktop, core e runtime de IA.
+- PIXEL Skills são módulos futuros em `core/skills/`. Não reescreva o núcleo para adicionar uma skill.
+- Atualize `docs/ROADMAP.md` e `CHANGELOG.md` ao concluir uma fase.
+- Faça commit ao concluir uma fase somente quando o usuário pedir.

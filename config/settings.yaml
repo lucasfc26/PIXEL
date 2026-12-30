@@ -1,0 +1,43 @@
+app:
+  name: PIXEL
+  language: pt-BR
+  offline_only: true
+  data_dir: data
+  models_dir: E:/PIXEL-models
+
+logging:
+  level: INFO
+  json: false
+
+llm:
+  runtime: ollama
+  base_url: http://127.0.0.1:11434
+  model: qwen2.5:7b-instruct-q4_K_M
+  fallback_model: qwen3.5:4b
+  context_tokens: 4096
+  temperature: 0.7
+  stream: true
+  timeout_seconds: 60
+  max_loaded_models: 1
+
+stt:
+  engine: faster-whisper
+  model: small
+  device: cpu
+  compute_type: int8
+  language: pt
+
+tts:
+  engine: piper
+  voice: pt_BR-faber-medium
+  sample_rate: 22050
+
+vad:
+  engine: silero
+  end_silence_ms: 650
+  min_speech_ms: 250
+
+desktop:
+  always_on_top: true
+  start_minimized: false
+  opacity: 0.94

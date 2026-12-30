@@ -1,0 +1,41 @@
+storage:
+  root: E:/PIXEL-models
+  keep_out_of_git: true
+
+llm:
+  primary:
+    tag: qwen2.5:7b-instruct-q4_K_M
+    family: qwen2.5
+    quantization: Q4_K_M
+    size_gb: 4.7
+    context_tokens: 4096
+  fallback:
+    tag: qwen3.5:4b
+    family: qwen3.5
+    quantization: Q4_K_M
+    size_gb: 3.3
+    notes: Validar consumo real de VRAM e RAM antes de adotar como padrão.
+
+stt:
+  engine: faster-whisper
+  model: small
+  device: cpu
+  compute_type: int8
+
+tts:
+  engine: piper
+  candidates:
+    - id: pt_BR-faber-medium
+      license: CC0
+    - id: pt_BR-cadu-medium
+      license: CC0
+    - id: pt_BR-jeff-medium
+      license: CC0
+    - id: pt_BR-edresson-medium
+      license: CC0
+  selected: pt_BR-faber-medium
+  selection_status: pending_listening_test
+
+embeddings:
+  model: intfloat/multilingual-e5-small
+  device: cpu

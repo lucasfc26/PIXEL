@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Runtime data
+data/*.db
+data/*.db-journal
+data/*.sqlite
+data/logs/
+data/cache/
+*.log
+
+# Local secrets and machine-specific overrides
+.env
+.env.*
+config/local.yaml
+config/*.local.yaml
+
+# Models stay outside the repository
+/models/
+/resources/models/**
+!/resources/models/.gitkeep
+*.gguf
+*.ggml
+*.onnx
+*.bin
+*.pt
+*.safetensors
+*.ctranslate2
+ollama/
+.ollama/
+
+# Piper / Whisper caches
+.cache/
+huggingface/

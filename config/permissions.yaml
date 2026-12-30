@@ -1,0 +1,26 @@
+defaults:
+  require_confirmation_for_destructive: true
+  allow_network: false
+  allow_privilege_escalation: false
+  allow_arbitrary_shell: false
+
+categories:
+  automatic:
+    - query_system_info
+    - open_authorized_app
+    - query_processes
+    - adjust_volume
+  confirmation:
+    - delete_files
+    - modify_important_files
+    - change_settings
+    - run_scripts
+    - terminate_important_processes
+  blocked:
+    - read_credentials
+    - unrestricted_admin
+    - destructive_without_confirmation
+    - privilege_escalation
+
+authorized_directories: []
+authorized_applications: []

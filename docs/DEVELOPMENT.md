@@ -1,0 +1,43 @@
+# Desenvolvimento
+
+## Ambiente
+
+- Windows 11 64-bit
+- Python 3.12 (`py -3.12`)
+- Git
+- Driver NVIDIA atualizado
+
+O launcher `py` desta máquina aponta para Python 3.13. Use sempre `py -3.12` ou o interpretador da `.venv`.
+
+## Setup
+
+```powershell
+cd D:\Workspace\PIXEL
+powershell -ExecutionPolicy Bypass -File .\scripts\setup_dev.ps1
+.\.venv\Scripts\Activate.ps1
+python main.py --diagnose
+pytest
+```
+
+## Convenções
+
+- Tipagem em código novo
+- Configuração fora do código Python
+- Prompt de sistema em `prompts/`
+- Uma fase por vez
+- Testes com pytest e mocks para motores externos
+- Sem downloads automáticos de modelos
+
+## Dependências da FASE 0
+
+- pydantic
+- PyYAML
+- pytest (extra `dev`)
+
+Dependências de LLM, voz, desktop e memória entram nas fases correspondentes, pelos extras de `pyproject.toml`.
+
+## Git
+
+O repositório remoto previsto é `https://github.com/lucasfc26/PIXEL.git`.
+
+Modelos, bancos locais e logs ficam fora do versionamento. Commits devem ocorrer ao concluir cada fase, quando o responsável pedir.
