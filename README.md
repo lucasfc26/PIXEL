@@ -6,9 +6,9 @@ Assistente pessoal local para Windows 11. O PIXEL conversa em português, manté
 
 ## Status
 
-Fase atual: **FASE 2 — Speech engine**.
+Fase atual: **FASE 3 — Desktop overlay**.
 
-Já é possível conversar por voz ou por texto, offline.
+O PIXEL fica residente no Windows, com overlay, voz e conversa por texto, offline.
 
 ## Requisitos
 
@@ -26,10 +26,10 @@ cd D:\Workspace\PIXEL
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[dev,speech]"
+pip install -e ".[dev,speech,desktop]"
 ```
 
-## Conversa por voz
+## Overlay
 
 O Ollama precisa estar em execução. Os modelos de voz ficam em `E:\PIXEL-models`.
 
@@ -37,7 +37,15 @@ O Ollama precisa estar em execução. Os modelos de voz ficam em `E:\PIXEL-model
 python main.py
 ```
 
-Fone de ouvido reduz eco nos primeiros testes. Para interromper o PIXEL, basta falar enquanto ele responde.
+O overlay usa o microfone padrão do Windows. Clique na esfera ou use `Ctrl+Shift+Space` para abrir o painel. A bandeja do sistema permite reabrir, configurar ou encerrar o PIXEL.
+
+## Conversa por voz no terminal
+
+```powershell
+python main.py --voice
+```
+
+Fone de ouvido reduz eco. Para interromper o PIXEL, fale enquanto ele responde.
 
 ## Conversa por texto
 
@@ -70,6 +78,7 @@ pytest
 - [Diagnóstico da FASE 0](docs/FASE0_DIAGNOSTICO.md)
 - [Resultados da FASE 1](docs/FASE1_RESULTADOS.md)
 - [Resultados da FASE 2](docs/FASE2_RESULTADOS.md)
+- [Resultados da FASE 3](docs/FASE3_RESULTADOS.md)
 
 ## Modelos
 

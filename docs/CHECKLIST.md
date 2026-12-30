@@ -37,4 +37,17 @@
 - [x] Interrupção
 - [x] Testes de eco
 - [x] FASE 2 revisada pelo responsável
-- [ ] Conversa falada ao vivo com o usuário
+- [x] Conversa falada ao vivo com o usuário
+
+## FASE 3
+
+- [x] Aplicativo PySide6
+- [x] Overlay sem bordas, sempre no topo e arrastável
+- [x] Estados visuais IDLE, LISTENING, PROCESSING, SPEAKING e ERROR
+- [x] Painel expandido com conversa, interrupção e microfone
+- [x] Histórico visual da sessão
+- [x] Atalho global
+- [x] System tray
+- [x] Configurações iniciais
+- [x] Posição persistente
+- [ ] FASE 3 revisada pelo responsável

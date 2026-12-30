@@ -38,9 +38,10 @@ pytest
 - PyYAML
 - httpx
 - faster-whisper, sounddevice, numpy, onnxruntime, piper-tts (extra `speech`)
+- PySide6 (extra `desktop`)
 - pytest (extra `dev`)
 
-Dependências de desktop e memória entram nas fases correspondentes, pelos extras de `pyproject.toml`.
+A dependência de memória entra na fase correspondente, pelo extra `memory` de `pyproject.toml`.
 
 ## Git
 

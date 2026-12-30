@@ -56,6 +56,8 @@ class SttSettings(BaseModel):
     language: str = "pt"
     download_root: str = "E:/PIXEL-models/whisper"
     local_files_only: bool = True
+    beam_size: int = 5
+    initial_prompt: str = "PIXEL, assistente pessoal em português brasileiro."
 
 
 class TtsSettings(BaseModel):
@@ -71,7 +73,8 @@ class VadSettings(BaseModel):
     engine: str = "silero"
     model_path: str = "E:/PIXEL-models/vad/silero_vad_v6.onnx"
     threshold: float = 0.5
-    barge_in_threshold: float = 0.65
+    barge_in_threshold: float = 0.78
+    barge_in_chunks: int = 4
     end_silence_ms: int = 650
     min_speech_ms: int = 250
     max_segment_seconds: int = 15
@@ -89,6 +92,9 @@ class DesktopSettings(BaseModel):
     always_on_top: bool = True
     start_minimized: bool = False
     opacity: float = 0.94
+    overlay_size: int = 168
+    hotkey: str = "Ctrl+Shift+Space"
+    animations: bool = True
 
 
 class PixelSettings(BaseModel):

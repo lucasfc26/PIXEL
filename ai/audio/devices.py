@@ -38,30 +38,46 @@ def measure_input_rms(device: int | None, seconds: float = 0.25) -> float:
     return float(np.sqrt(np.mean(np.square(samples))))
 
 
-def choose_input_device(preferred: int | None = None, min_rms: float = 0.0004) -> int | None:
-    if preferred is not None:
-        return preferred
+def default_input_device() -> int | None:
+    try:
+        device = sd.default.device[0]
+    except Exception:
+        return None
+    if device is None or int(device) < 0:
+        return None
+    return int(device)
 
-    candidates: list[int | None] = [None]
+
+def describe_input_device(device: int | None) -> str:
+    try:
+        info = sd.query_devices(device, "input")
+        index = info.get("index", device)
+        return f"{info.get('name', 'desconhecido')} (device={index})"
+    except Exception:
+        return "padrão do sistema"
+
+
+def list_input_devices() -> list[tuple[int, str]]:
+    devices: list[tuple[int, str]] = []
     for index, info in enumerate(sd.query_devices()):
         if int(info.get("max_input_channels") or 0) > 0:
-            candidates.append(index)
+            devices.append((index, str(info.get("name") or f"Entrada {index}")))
+    return devices
 
-    best_device: int | None = None
-    best_rms = -1.0
-    for device in candidates:
-        try:
-            rms = measure_input_rms(device)
-        except Exception as exc:
-            logger.debug("Dispositivo %s indisponível: %s", device, exc)
-            continue
-        logger.info("Microfone candidato %s RMS=%.6f", device, rms)
-        if rms > best_rms:
-            best_rms = rms
-            best_device = device
-        if device is None and rms >= min_rms:
-            return None
-    if best_rms < min_rms:
-        logger.warning("Nenhum microfone com sinal claro; usando o padrão do sistema.")
-        return None
-    return best_device
+
+def list_output_devices() -> list[tuple[int, str]]:
+    devices: list[tuple[int, str]] = []
+    for index, info in enumerate(sd.query_devices()):
+        if int(info.get("max_output_channels") or 0) > 0:
+            devices.append((index, str(info.get("name") or f"Saída {index}")))
+    return devices
+
+
+def choose_input_device(preferred: int | None = None) -> int | None:
+    """Use the configured device, otherwise the Windows default microphone."""
+    if preferred is not None:
+        logger.info("Microfone configurado: %s", describe_input_device(preferred))
+        return preferred
+    device = default_input_device()
+    logger.info("Microfone padrão do sistema: %s", describe_input_device(device))
+    return device

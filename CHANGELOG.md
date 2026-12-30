@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0] — 2026-12-30
+
+### Added
+
+- Overlay desktop PySide6, sem bordas, sempre no topo, arrastável e redimensionável.
+- Estados visuais IDLE, LISTENING, PROCESSING, SPEAKING e ERROR.
+- Painel expandido com conversa atual, interrupção, microfone, histórico da sessão e configurações.
+- System tray, atalho global `Ctrl+Shift+Space` e posição persistente.
+- Configurações iniciais de aparência, volume e dispositivos de áudio.
+
+### Changed
+
+- O microfone padrão passa a ser o dispositivo padrão do Windows.
+- A transcrição usa `beam_size` 5 e um prompt inicial em português.
+- O barge-in exige fala sustentada para reduzir cortes acidentais.
+
 ## [0.2.0] — 2026-12-30
 
 ### Added

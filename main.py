@@ -34,7 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--voice",
         action="store_true",
-        help="Abre a conversa por voz.",
+        help="Abre a conversa por voz no terminal.",
     )
     parser.add_argument(
         "--config",
@@ -61,7 +61,11 @@ def main(argv: list[str] | None = None) -> int:
         client.ensure_model()
         if args.chat and not args.voice:
             return run_text_chat(assistant)
-        return run_voice_chat(settings, assistant)
+        if args.voice:
+            return run_voice_chat(settings, assistant)
+        from desktop.app import run_desktop
+
+        return run_desktop(settings, assistant)
     except LlmError as exc:
         print(f"PIXEL não pôde iniciar a conversa: {exc}", file=sys.stderr)
         print("Use --diagnose para revisar o ambiente.", file=sys.stderr)

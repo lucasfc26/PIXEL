@@ -3,23 +3,28 @@
 from __future__ import annotations
 
 from ai.audio.capture import MicrophoneCapture
-from ai.audio.devices import choose_input_device
+from ai.audio.devices import choose_input_device, describe_input_device
 from ai.audio.echo import EchoGuard
 from ai.audio.player import AudioPlayer
 from ai.stt.whisper_engine import WhisperEngine
 from ai.tts.piper_engine import PiperEngine
 from ai.vad.silero import SileroVad
 from core.assistant.service import AssistantService
-from core.orchestration.voice_loop import VoiceLoop
+from core.orchestration.voice_loop import VoiceCallback, VoiceLoop
 from infrastructure.configuration.loader import PixelSettings
 from infrastructure.monitoring.resources import capture_resources
 
 
-def run_voice_chat(settings: PixelSettings, assistant: AssistantService) -> int:
-    print(capture_resources().render())
+def build_voice_loop(
+    settings: PixelSettings,
+    assistant: AssistantService,
+    on_event: VoiceCallback | None = None,
+    verbose: bool = True,
+) -> VoiceLoop:
     input_device = choose_input_device(settings.audio.input_device)
-    print(f"Microfone selecionado: {input_device if input_device is not None else 'padrão do sistema'}")
-    loop = VoiceLoop(
+    if verbose:
+        print(f"Microfone selecionado: {describe_input_device(input_device)}")
+    return VoiceLoop(
         settings=settings,
         assistant=assistant,
         capture=MicrophoneCapture(
@@ -39,6 +44,12 @@ def run_voice_chat(settings: PixelSettings, assistant: AssistantService) -> int:
             sample_rate=settings.audio.sample_rate,
             correlation_threshold=settings.audio.echo_correlation_threshold,
         ),
+        on_event=on_event,
     )
+
+
+def run_voice_chat(settings: PixelSettings, assistant: AssistantService) -> int:
+    print(capture_resources().render())
+    loop = build_voice_loop(settings, assistant)
     loop.run()
     return 0

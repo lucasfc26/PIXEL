@@ -38,7 +38,7 @@ Entregável: conversar por texto com PIXEL completamente offline.
 
 ## FASE 2 — Speech engine
 
-Status: **concluída, aguardando revisão**
+Status: **concluída**
 
 - [x] Captura de microfone
 - [x] VAD
@@ -52,7 +52,18 @@ Status: **concluída, aguardando revisão**
 
 ## FASE 3 — Desktop overlay
 
-Status: **não iniciada**
+Status: **concluída, aguardando revisão**
+
+- [x] Aplicativo PySide6
+- [x] Overlay
+- [x] Animações
+- [x] Estados
+- [x] Histórico visual
+- [x] Atalhos
+- [x] System tray
+- [x] Configurações iniciais
+
+Entregável: assistente residente no Windows.
 
 ## FASE 4 — Memory engine
 

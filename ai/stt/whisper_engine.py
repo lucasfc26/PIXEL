@@ -35,7 +35,8 @@ class WhisperEngine:
             samples,
             language=self.settings.language,
             vad_filter=False,
-            beam_size=1,
+            beam_size=self.settings.beam_size,
+            initial_prompt=self.settings.initial_prompt,
         )
         text = " ".join(segment.text.strip() for segment in segments).strip()
         logger.info("Transcrição: %s", text)

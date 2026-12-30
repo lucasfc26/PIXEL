@@ -24,7 +24,7 @@ Frase TTS: `Olá, eu sou o PIXEL. Estou falando em português.`
 - RAM do sistema: 10466 MB → 10887 MB de 16271 MB
 - VRAM: 1075 MB → 1037 MB de 8151 MB
 
-O microfone padrão do sistema (device 1) estava praticamente mudo. Por isso a FASE 2 escolhe o dispositivo de entrada com sinal real quando `audio.input_device` está vazio.
+Na FASE 2 o seletor automático preferia o microfone com mais sinal no ambiente, o que podia escolher a webcam. A partir da FASE 3 o PIXEL usa o microfone padrão do Windows, salvo quando `audio.input_device` estiver definido.
 
 ## O que foi validado automaticamente
 

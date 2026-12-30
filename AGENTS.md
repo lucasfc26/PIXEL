@@ -13,9 +13,9 @@ Leia `docs/MASTER_SPEC.md` e `docs/ROADMAP.md` antes de alterar o código.
 
 ## Fase atual
 
-FASE 2 — Speech engine, aguardando revisão.
+FASE 3 — Desktop overlay, aguardando revisão.
 
-A FASE 3 só começa depois da validação da conversa por voz.
+A FASE 4 só começa depois da validação do overlay residente.
 
 ## Restrições
 
