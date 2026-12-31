@@ -90,6 +90,9 @@ class MemoryStore:
             )
             return int(result.lastrowid)
 
+    def has_similar(self, content: str, threshold: float = 0.8) -> bool:
+        return any(record.score >= threshold for record in self._search_semantic(content, limit=1))
+
     def list_memories(self) -> list[MemoryRecord]:
         with self.engine.begin() as connection:
             rows = connection.execute(

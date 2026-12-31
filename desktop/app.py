@@ -8,11 +8,12 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication
 
+from ai.audio.devices import device_preference
 from core.assistant.service import AssistantService
 from desktop.diagnostics.panel import DiagnosticsPanel
 from desktop.hotkeys import GlobalHotkey
 from desktop.overlay.window import OverlayWindow
-from desktop.position import desktop_settings, restore_position, save_position
+from desktop.position import desktop_settings, migrate_preferences, restore_position, save_position
 from desktop.runtime import VoiceRuntime
 from desktop.settings.dialog import SettingsDialog
 from desktop.startup import set_startup_enabled
@@ -81,6 +82,7 @@ class PixelDesktop:
 
     def _apply_stored_preferences(self) -> None:
         stored = desktop_settings()
+        migrate_preferences(stored)
         opacity = float(stored.value("desktop/opacity", self.settings.desktop.opacity))
         always_on_top = stored.value("desktop/always_on_top", self.settings.desktop.always_on_top, bool)
         animations = stored.value("desktop/animations", self.settings.desktop.animations, bool)
@@ -91,8 +93,8 @@ class PixelDesktop:
         self.panel.setWindowOpacity(min(1.0, opacity + 0.04))
         self.overlay.orb.set_animations_enabled(bool(animations))
         self.settings.tts.volume = volume
-        self.settings.audio.input_device = None if input_device in {None, "", "None"} else int(input_device)
-        self.settings.audio.output_device = None if output_device in {None, "", "None"} else int(output_device)
+        self.settings.audio.input_device = device_preference(input_device)
+        self.settings.audio.output_device = device_preference(output_device)
         start_minimized = stored.value("desktop/start_minimized", self.settings.desktop.start_minimized, bool)
         self.settings.desktop.start_minimized = bool(start_minimized)
         self.settings.tts.length_scale = float(stored.value("tts/length_scale", self.settings.tts.length_scale))
@@ -105,6 +107,7 @@ class PixelDesktop:
         stored_voice = stored.value("tts/voice", self.settings.tts.voice)
         voice_control = getattr(self.assistant, "voice_control", None)
         if voice_control is not None:
+            voice_control.bind_follow_windows(lambda key: desktop_settings().remove(f"audio/{key}"))
             voice_control.bind_persist(lambda voice_id: desktop_settings().setValue("tts/voice", voice_id))
             if stored_voice:
                 try:

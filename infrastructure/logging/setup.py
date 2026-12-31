@@ -5,9 +5,12 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from infrastructure.configuration.loader import PROJECT_ROOT
+
 
 def configure_logging(level: str = "INFO", log_dir: str | Path = "data/logs") -> None:
-    directory = Path(log_dir)
+    # Ao iniciar com o Windows, a pasta atual é a System32.
+    directory = PROJECT_ROOT / log_dir
     directory.mkdir(parents=True, exist_ok=True)
 
     root = logging.getLogger()

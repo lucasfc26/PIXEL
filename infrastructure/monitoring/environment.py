@@ -10,6 +10,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from infrastructure.configuration.loader import find_models_dir
+
 
 def _run(command: list[str]) -> tuple[int, str]:
     try:
@@ -190,7 +192,7 @@ def collect_environment_report() -> EnvironmentReport:
         )
     )
 
-    models_dir = Path(os.environ.get("PIXEL_MODELS_DIR", "E:/PIXEL-models"))
+    models_dir = find_models_dir("E:/PIXEL-models")
     report.checks.append(
         CheckResult(
             name="Diretório de modelos",

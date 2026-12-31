@@ -9,10 +9,28 @@ from PySide6.QtWidgets import QWidget
 
 SETTINGS_ORG = "PIXEL"
 SETTINGS_APP = "PIXEL"
+PREFERENCES_VERSION = 3
 
 
 def desktop_settings() -> QSettings:
     return QSettings(SETTINGS_ORG, SETTINGS_APP)
+
+
+def migrate_preferences(stored: QSettings) -> None:
+    """Drop saved values that only repeat old defaults, so the new ones apply.
+
+    The dialog saves every field at once, which froze defaults nobody chose.
+    """
+    version = int(stored.value("preferences/version", 1))
+    if version >= PREFERENCES_VERSION:
+        return
+    if version < 2:
+        for key, old_default in (("vad/end_silence_ms", 650.0), ("llm/temperature", 0.4)):
+            if stored.contains(key) and float(stored.value(key)) == old_default:
+                stored.remove(key)
+    if stored.value("tts/voice") == "pt_BR-faber-medium":
+        stored.remove("tts/voice")
+    stored.setValue("preferences/version", PREFERENCES_VERSION)
 
 
 def clamp_rect(rect: QRect) -> QRect:

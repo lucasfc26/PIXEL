@@ -12,7 +12,7 @@ from ai.audio.devices import choose_input_device, measure_input_rms
 from ai.audio.echo import EchoGuard
 from ai.audio.resample import resample_audio
 from ai.stt.whisper_engine import WhisperEngine
-from ai.tts.piper_engine import PiperEngine
+from ai.tts.engine import SpeechEngine
 from ai.vad.silero import SileroVad
 from infrastructure.configuration.loader import PROJECT_ROOT, load_settings
 from infrastructure.monitoring.resources import capture_resources
@@ -23,7 +23,7 @@ def main() -> int:
     before = capture_resources()
 
     tts_started = time.perf_counter()
-    tts = PiperEngine(settings.tts)
+    tts = SpeechEngine(settings.tts)
     audio, sample_rate = tts.synthesize("Olá, eu sou o PIXEL. Estou falando em português.")
     tts_seconds = time.perf_counter() - tts_started
 

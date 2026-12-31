@@ -7,6 +7,15 @@ import re
 _BOUNDARY = re.compile(r"([.!?…]+|\n+)")
 
 
+_MARKUP = re.compile(r"[*_`#>~|]+")
+_SYMBOLS = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+")
+
+
+def speakable(text: str) -> str:
+    """Drop markdown and emoji, which the voice would read or stumble on."""
+    return " ".join(_SYMBOLS.sub(" ", _MARKUP.sub("", text)).split())
+
+
 class SpeechSegmenter:
     def __init__(self, max_chars: int = 180, min_chars: int = 24) -> None:
         self.max_chars = max_chars

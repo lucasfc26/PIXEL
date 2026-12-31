@@ -57,14 +57,16 @@ class ToolRegistry:
                     "Diga sim para autorizar ou não para cancelar."
                 ),
             )
+        pool = ThreadPoolExecutor(max_workers=1)
         try:
-            with ThreadPoolExecutor(max_workers=1) as pool:
-                future = pool.submit(spec.handler, payload)
-                return future.result(timeout=spec.timeout_seconds)
+            return pool.submit(spec.handler, payload).result(timeout=spec.timeout_seconds)
         except FutureTimeout:
             return ToolResult(ok=False, tool=name, error="A ferramenta excedeu o tempo limite.")
         except Exception as exc:  # noqa: BLE001
             return ToolResult(ok=False, tool=name, error=str(exc))
+        finally:
+            # Esperar a thread aqui anularia o tempo limite.
+            pool.shutdown(wait=False)
 
 
 def _validate(spec: ToolSpec, payload: dict[str, Any]) -> str | None:

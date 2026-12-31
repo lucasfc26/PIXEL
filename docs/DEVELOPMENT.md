@@ -21,6 +21,7 @@ python main.py --chat
 python scripts\measure_llm.py
 python scripts\measure_speech.py
 powershell -ExecutionPolicy Bypass -File .\scripts\package_pixel.ps1
+.\dist\PIXEL\PIXEL.exe
 powershell -ExecutionPolicy Bypass -File .\scripts\install_pixel.ps1
 pytest
 ```

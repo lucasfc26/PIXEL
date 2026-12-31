@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import logging
+from threading import Thread
+
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
 from ai.audio.devices import describe_input_device, choose_input_device
@@ -9,6 +12,9 @@ from core.assistant.service import AssistantService
 from core.orchestration.voice_loop import VoiceLoop
 from desktop.voice_cli import build_voice_loop
 from infrastructure.configuration.loader import PixelSettings
+
+
+logger = logging.getLogger(__name__)
 
 
 class VoiceWorker(QObject):
@@ -25,6 +31,7 @@ class VoiceWorker(QObject):
     def run(self) -> None:
         try:
             self.event.emit("state", {"state": "processing", "message": "Carregando modelos..."})
+            Thread(target=self._warm_up_model, daemon=True).start()
             microphone = describe_input_device(choose_input_device(self.settings.audio.input_device))
             self.loop = build_voice_loop(
                 self.settings,
@@ -41,6 +48,12 @@ class VoiceWorker(QObject):
             self.event.emit("error", {"message": str(exc)})
         finally:
             self.finished.emit()
+
+    def _warm_up_model(self) -> None:
+        try:
+            self.assistant.client.warm_up()
+        except Exception:  # noqa: BLE001
+            logger.exception("Não foi possível adiantar a carga do modelo")
 
     def _forward(self, kind: str, payload: dict) -> None:
         self.event.emit(kind, payload)
@@ -70,7 +83,6 @@ class VoiceWorker(QObject):
         self.settings.vad.barge_in_enabled = bool(payload["barge_in"])
         if self.loop is not None:
             self.loop.tts.settings.length_scale = self.settings.tts.length_scale
-            self.loop.tts._config.length_scale = self.settings.tts.length_scale
             self.loop.collector.end_silence_samples = int(
                 self.settings.audio.sample_rate * self.settings.vad.end_silence_ms / 1000
             )

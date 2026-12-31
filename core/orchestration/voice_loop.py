@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
-from threading import Event
+import queue
+import time
+from collections.abc import Callable, Iterator
+from threading import Event, Thread
 
 import numpy as np
 
 from ai.audio.capture import MicrophoneCapture
+from ai.audio.devices import choose_input_device, choose_output_device, describe_input_device, refresh_devices
 from ai.audio.echo import EchoGuard
 from ai.audio.player import AudioPlayer
+from ai.llm.errors import LlmError
 from ai.stt.whisper_engine import WhisperEngine
-from ai.tts.piper_engine import PiperEngine
-from ai.tts.segmenter import SpeechSegmenter
+from ai.tts.engine import SpeechEngine
+from ai.tts.segmenter import SpeechSegmenter, speakable
 from ai.vad.silero import SileroVad, UtteranceCollector
 from core.assistant.service import AssistantService
 from infrastructure.configuration.loader import PixelSettings
@@ -21,6 +25,11 @@ from infrastructure.configuration.loader import PixelSettings
 logger = logging.getLogger(__name__)
 
 VoiceCallback = Callable[[str, dict], None]
+AudioClip = tuple[np.ndarray, int]
+
+# Frases prontas à espera da reprodução. Poucas bastam para a fala não travar.
+MAX_READY_CLIPS = 4
+DEVICE_CHECK_SECONDS = 1.0
 
 
 class VoiceLoop:
@@ -31,10 +40,11 @@ class VoiceLoop:
         capture: MicrophoneCapture,
         vad: SileroVad,
         stt: WhisperEngine,
-        tts: PiperEngine,
+        tts: SpeechEngine,
         player: AudioPlayer,
         echo_guard: EchoGuard,
         on_event: VoiceCallback | None = None,
+        audio_ids: Callable[[], tuple] | None = None,
     ) -> None:
         self.settings = settings
         self.assistant = assistant
@@ -57,7 +67,11 @@ class VoiceLoop:
         self._mic_enabled.set()
         self._interrupt = Event()
         self._barge_hits = 0
+        self._barged_in = False
         self._listen_state = "idle"
+        self._audio_ids = audio_ids or (lambda: ())
+        self._active_ids: tuple = ()
+        self._next_device_check = 0.0
 
     def stop(self) -> None:
         self._stop.set()
@@ -76,12 +90,15 @@ class VoiceLoop:
         self.player.stop()
 
     def run(self) -> None:
+        self._active_ids = self._audio_ids()
         self.capture.start()
         self._set_listen_state("idle")
         print("PIXEL voz — fale naturalmente. Ctrl+C para sair.")
         print("Escutando...")
         try:
             while not self._stop.is_set():
+                if not self.collector.in_speech:
+                    self._follow_windows_audio()
                 chunk = self.capture.read(timeout=0.2)
                 if chunk is None:
                     continue
@@ -108,6 +125,31 @@ class VoiceLoop:
         finally:
             self.stop()
 
+    def _follow_windows_audio(self) -> None:
+        """Reopen the audio when Windows changes the default headset or microphone."""
+        now = time.monotonic()
+        if now < self._next_device_check:
+            return
+        self._next_device_check = now + DEVICE_CHECK_SECONDS
+        current = self._audio_ids()
+        if current == self._active_ids:
+            return
+        self.capture.stop()
+        try:
+            refresh_devices()
+            self.capture.device = choose_input_device(self.settings.audio.input_device)
+            self.capture.start()
+        except Exception:  # noqa: BLE001
+            # O aparelho pode ainda estar conectando: tenta de novo na próxima checagem.
+            logger.exception("Não foi possível abrir o novo dispositivo de áudio")
+            self.capture.stop()
+            return
+        self._active_ids = current
+        self.vad.reset()
+        self.collector.reset()
+        logger.info("Áudio trocado para acompanhar o Windows")
+        self._emit("ready", {"microphone": describe_input_device(self.capture.device)})
+
     def _consume_listen_chunk(self, chunk: np.ndarray) -> np.ndarray | None:
         speech = self.vad.is_speech(chunk, self.settings.vad.threshold)
         return self.collector.push(chunk, speech)
@@ -115,9 +157,9 @@ class VoiceLoop:
     def _handle_utterance(self, audio: np.ndarray) -> None:
         self._emit("state", {"state": "processing"})
         print("Transcrevendo...")
-        started = __import__("time").perf_counter()
+        started = time.perf_counter()
         text = self.stt.transcribe(audio, self.settings.audio.sample_rate)
-        self._emit("metrics", {"stt_seconds": __import__("time").perf_counter() - started})
+        self._emit("metrics", {"stt_seconds": time.perf_counter() - started})
         if not text:
             print("Não entendi. Pode repetir?")
             self._emit("error", {"message": "Não entendi. Pode repetir?"})
@@ -125,7 +167,12 @@ class VoiceLoop:
             return
         print(f"Você: {text}")
         self._emit("user", {"text": text})
-        self._speak_reply(text)
+        try:
+            self._speak_reply(text)
+        except LlmError as exc:
+            # Um tropeço do Ollama não pode deixar o PIXEL surdo até reiniciar.
+            logger.exception("O modelo falhou durante a resposta")
+            self._emit("error", {"message": str(exc)})
 
     def _speak_reply(self, user_text: str) -> None:
         cancel_event = Event()
@@ -133,86 +180,144 @@ class VoiceLoop:
         self.segmenter.reset()
         self.echo_guard.reset()
         self.vad.reset()
+        self.collector.reset()
         self._barge_hits = 0
         self._emit("state", {"state": "speaking"})
         print(f"{self.assistant.personality.name}: ", end="", flush=True)
-        interrupted = False
+        clips: queue.Queue[AudioClip | Exception | None] = queue.Queue(maxsize=MAX_READY_CLIPS)
         assembled: list[str] = []
-        reply_started = __import__("time").perf_counter()
+        producer = Thread(
+            target=self._produce_clips,
+            args=(user_text, clips, assembled, cancel_event),
+            name="pixel-reply",
+            daemon=True,
+        )
+        started = time.perf_counter()
+        producer.start()
+        completed = False
+        try:
+            completed = self._play_clips(self._ready_clips(clips, cancel_event), cancel_event)
+        finally:
+            if not completed:
+                cancel_event.set()
+            # A próxima resposta usa a mesma sessão: esta precisa terminar antes.
+            producer.join()
+            print()
+            self._barge_hits = 0
+            if not self._barged_in:
+                self.vad.reset()
+                self.collector.reset()
+        if completed:
+            self._emit("metrics", {"llm_seconds": time.perf_counter() - started})
+            self._emit("assistant_done", {"text": "".join(assembled).strip()})
+        else:
+            print("Interrompido. Pode falar.")
+            self._emit("interrupted", {})
+
+    def _produce_clips(
+        self,
+        user_text: str,
+        clips: queue.Queue[AudioClip | Exception | None],
+        assembled: list[str],
+        cancel_event: Event,
+    ) -> None:
+        """Generate and synthesize ahead of playback, so sentences follow without gaps."""
         try:
             for event in self.assistant.stream_reply(user_text, cancel_event=cancel_event):
-                if self._interrupt.is_set():
-                    cancel_event.set()
-                    interrupted = True
-                    break
-                if event.content:
-                    assembled.append(event.content)
-                    print(event.content, end="", flush=True)
-                    self._emit("assistant_delta", {"text": "".join(assembled)})
-                    for segment in self.segmenter.push(event.content):
-                        if not self._play_segment(segment, cancel_event):
-                            interrupted = True
-                            break
-                if interrupted:
-                    break
-            if not interrupted:
-                for segment in self.segmenter.flush():
-                    if not self._play_segment(segment, cancel_event):
-                        interrupted = True
-                        break
+                if not event.content or cancel_event.is_set():
+                    continue
+                assembled.append(event.content)
+                print(event.content, end="", flush=True)
+                self._emit("assistant_delta", {"text": "".join(assembled)})
+                for segment in self.segmenter.push(event.content):
+                    self._synthesize_into(segment, clips, cancel_event)
+            for segment in self.segmenter.flush():
+                self._synthesize_into(segment, clips, cancel_event)
+        except Exception as exc:  # noqa: BLE001
+            _offer(clips, exc, cancel_event)
         finally:
-            print()
-            self.vad.reset()
-            self.collector.reset()
-            self._barge_hits = 0
-            if interrupted:
-                print("Interrompido. Pode falar.")
-                self._emit("interrupted", {})
-            else:
-                self._emit("metrics", {"llm_seconds": __import__("time").perf_counter() - reply_started})
-                self._emit("assistant_done", {"text": "".join(assembled).strip()})
+            _offer(clips, None, cancel_event)
 
-    def _play_segment(self, text: str, cancel_event: Event) -> bool:
-        audio, sample_rate = self.tts.synthesize(text)
-        if audio.size == 0:
-            return True
-        reference = self.player.to_reference(audio, sample_rate, self.settings.audio.sample_rate)
-        self.echo_guard.push_playback(reference)
-        return self._play_interruptible(audio, sample_rate, cancel_event)
-
-    def _play_interruptible(
+    def _synthesize_into(
         self,
-        audio: np.ndarray,
-        sample_rate: int,
+        segment: str,
+        clips: queue.Queue[AudioClip | Exception | None],
         cancel_event: Event,
-    ) -> bool:
-        samples = np.asarray(audio, dtype=np.float32).reshape(-1)
-        chunk_size = max(1, int(sample_rate * self.settings.audio.playback_chunk_ms / 1000))
+    ) -> None:
+        text = speakable(segment)
+        if not text or cancel_event.is_set():
+            return
+        audio, sample_rate = self.tts.synthesize(text)
+        if audio.size:
+            _offer(clips, (audio, sample_rate), cancel_event)
+
+    def _ready_clips(
+        self,
+        clips: queue.Queue[AudioClip | Exception | None],
+        cancel_event: Event,
+    ) -> Iterator[AudioClip]:
+        while not self._should_stop(cancel_event):
+            try:
+                item = clips.get(timeout=0.05)
+            except queue.Empty:
+                continue
+            if item is None:
+                return
+            if isinstance(item, Exception):
+                raise item
+            yield item
+
+    def _play_clips(self, clips: Iterator[AudioClip], cancel_event: Event) -> bool:
+        """Play every clip through one stream. Return False when interrupted."""
         import sounddevice as sd
 
-        with sd.OutputStream(
-            samplerate=sample_rate,
-            channels=1,
-            dtype="float32",
-            device=self.settings.audio.output_device,
-        ) as stream:
-            for start in range(0, samples.size, chunk_size):
-                if cancel_event.is_set() or self._stop.is_set() or self._interrupt.is_set():
+        self._barged_in = False
+        stream: sd.OutputStream | None = None
+        stream_rate = 0
+        finished = False
+        try:
+            for audio, sample_rate in clips:
+                if stream is None or sample_rate != stream_rate:
+                    if stream is not None:
+                        stream.stop()
+                        stream.close()
+                    stream = sd.OutputStream(
+                        samplerate=sample_rate,
+                        channels=1,
+                        dtype="float32",
+                        device=choose_output_device(self.settings.audio.output_device),
+                    )
+                    stream.start()
+                    stream_rate = sample_rate
+                if not self._write_clip(stream, audio, sample_rate, cancel_event):
                     return False
-                piece = samples[start : start + chunk_size] * self.settings.tts.volume
-                stream.write(piece)
-                self.echo_guard.push_playback(
-                    self.player.to_reference(piece, sample_rate, self.settings.audio.sample_rate)
-                )
-                self._emit(
-                    "level",
-                    {"rms": float(np.sqrt(np.mean(np.square(piece)))) if piece.size else 0.0},
-                )
-                if self._detect_barge_in():
-                    cancel_event.set()
-                    self.player.stop()
-                    return False
+            finished = not self._should_stop(cancel_event)
+            return finished
+        finally:
+            if stream is not None:
+                # stop() espera o áudio pendente; abort() corta na hora.
+                stream.stop() if finished else stream.abort()
+                stream.close()
+
+    def _write_clip(self, stream: object, audio: np.ndarray, sample_rate: int, cancel_event: Event) -> bool:
+        samples = np.asarray(audio, dtype=np.float32).reshape(-1)
+        rate = self.settings.audio.sample_rate
+        self.echo_guard.push_playback(self.player.to_reference(samples, sample_rate, rate))
+        chunk_size = max(1, int(sample_rate * self.settings.audio.playback_chunk_ms / 1000))
+        for start in range(0, samples.size, chunk_size):
+            if self._should_stop(cancel_event):
+                return False
+            piece = samples[start : start + chunk_size] * self.settings.tts.volume
+            stream.write(piece)  # type: ignore[attr-defined]
+            self.echo_guard.push_playback(self.player.to_reference(piece, sample_rate, rate))
+            self._emit("level", {"rms": float(np.sqrt(np.mean(np.square(piece)))) if piece.size else 0.0})
+            if self._detect_barge_in():
+                self._barged_in = True
+                return False
         return True
+
+    def _should_stop(self, cancel_event: Event) -> bool:
+        return cancel_event.is_set() or self._stop.is_set() or self._interrupt.is_set()
 
     def _detect_barge_in(self) -> bool:
         if not self._mic_enabled.is_set() or not self.settings.vad.barge_in_enabled:
@@ -222,16 +327,21 @@ class VoiceLoop:
             chunk = self.capture.read(timeout=0.0)
             if chunk is None:
                 break
-            if self.echo_guard.is_echo(chunk):
+            if not triggered and self.echo_guard.is_echo(chunk):
                 self._barge_hits = 0
+                self.collector.reset()
                 continue
             if self.vad.is_speech(chunk, self.settings.vad.barge_in_threshold):
                 self._barge_hits += 1
                 self.collector.push(chunk, True)
                 if self._barge_hits >= self.settings.vad.barge_in_chunks:
                     triggered = True
+            elif triggered:
+                self.collector.push(chunk, False)
             else:
                 self._barge_hits = 0
+                self.collector.reset()
+        # O coletor guarda o que já foi dito: a frase que interrompe continua inteira.
         return triggered
 
     def _set_listen_state(self, state: str) -> None:
@@ -243,3 +353,14 @@ class VoiceLoop:
     def _emit(self, kind: str, payload: dict) -> None:
         if self.on_event is not None:
             self.on_event(kind, payload)
+
+
+def _offer(clips: queue.Queue, item: object, cancel_event: Event) -> None:
+    """Put without blocking forever when playback has already been interrupted."""
+    while True:
+        try:
+            clips.put(item, timeout=0.1)
+            return
+        except queue.Full:
+            if cancel_event.is_set():
+                return

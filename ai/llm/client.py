@@ -120,6 +120,15 @@ class OllamaClient:
             )
         return target
 
+    def warm_up(self) -> None:
+        """Load the model ahead of the first question. It can take a minute from disk."""
+        target = self.ensure_model()
+        try:
+            response = self._client.post("/api/chat", json=self._chat_payload([], target, stream=False))
+        except httpx.HTTPError as exc:
+            raise OllamaUnavailableError(f"Falha ao carregar o modelo: {exc}") from exc
+        self._raise_for_status(response, target)
+
     def chat(self, messages: list[ChatMessage], *, model: str | None = None) -> ChatResult:
         chunks: list[str] = []
         result = ChatResult(text="", model=model or self.settings.model)
@@ -142,6 +151,8 @@ class OllamaClient:
         payload = self._chat_payload(messages, target, stream=False)
         if tools:
             payload["tools"] = tools
+            # Escolher ferramenta pede precisão, não criatividade.
+            payload["options"]["temperature"] = min(self.settings.temperature, 0.2)
         try:
             response = self._client.post("/api/chat", json=payload)
         except httpx.HTTPError as exc:
@@ -236,14 +247,19 @@ class OllamaClient:
         *,
         stream: bool,
     ) -> dict[str, Any]:
+        options: dict[str, Any] = {
+            "temperature": self.settings.temperature,
+            "num_ctx": self.settings.context_tokens,
+        }
+        if self.settings.gpu_layers is not None:
+            options["num_gpu"] = self.settings.gpu_layers
         return {
             "model": model,
             "messages": [message.as_dict() for message in messages],
             "stream": stream,
-            "options": {
-                "temperature": self.settings.temperature,
-                "num_ctx": self.settings.context_tokens,
-            },
+            "think": False,
+            "keep_alive": self.settings.keep_alive,
+            "options": options,
         }
 
     def _get_json(self, path: str) -> dict[str, Any]:

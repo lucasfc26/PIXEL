@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 from ctypes import HRESULT, POINTER, byref, c_float, c_int, c_uint, c_void_p
+from threading import local
 
 
 ole32 = ctypes.WinDLL("ole32")
@@ -40,15 +41,18 @@ CLSID_MMDEVICE_ENUMERATOR = _guid("BCDE0395-E52F-467C-8E3D-C4579291692E")
 IID_IMMDEVICE_ENUMERATOR = _guid("A95664D2-9614-4F35-A746-DE8DB63617E6")
 IID_IAUDIO_ENDPOINT_VOLUME = _guid("5CDF2C82-841E-4546-9722-0CF74078229A")
 
-_COM_READY = False
+# O COM é iniciado por thread, e cada ferramenta roda na sua.
+_COM = local()
 
 
 def _ensure_com() -> None:
-    global _COM_READY
-    if _COM_READY:
+    if getattr(_COM, "ready", False):
         return
-    ole32.CoInitialize(None)
-    _COM_READY = True
+    try:
+        ole32.CoInitialize(None)
+    except OSError:
+        pass  # a thread já iniciou o COM em outro modo, que também serve
+    _COM.ready = True
 
 
 def _vtable(obj: c_void_p, index: int, restype, *argtypes):

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
+from threading import RLock
 
 import numpy as np
 import sounddevice as sd
 
 logger = logging.getLogger(__name__)
+AUDIO_LOCK = RLock()
 
 
 def device_default_samplerate(device: int | None, fallback: int = 16000) -> int:
@@ -58,26 +61,57 @@ def describe_input_device(device: int | None) -> str:
 
 
 def list_input_devices() -> list[tuple[int, str]]:
-    devices: list[tuple[int, str]] = []
-    for index, info in enumerate(sd.query_devices()):
-        if int(info.get("max_input_channels") or 0) > 0:
-            devices.append((index, str(info.get("name") or f"Entrada {index}")))
-    return devices
+    return _list_devices("max_input_channels", "Entrada")
 
 
 def list_output_devices() -> list[tuple[int, str]]:
-    devices: list[tuple[int, str]] = []
-    for index, info in enumerate(sd.query_devices()):
-        if int(info.get("max_output_channels") or 0) > 0:
-            devices.append((index, str(info.get("name") or f"Saída {index}")))
-    return devices
+    return _list_devices("max_output_channels", "Saída")
 
 
-def choose_input_device(preferred: int | None = None) -> int | None:
+def _list_devices(channels: str, label: str) -> list[tuple[int, str]]:
+    """List real devices once each. PortAudio repeats them for every Windows API."""
+    with AUDIO_LOCK:
+        everything = list(enumerate(sd.query_devices()))
+    host = everything[0][1].get("hostapi") if everything else None
+    return [
+        (index, str(info.get("name") or f"{label} {index}"))
+        for index, info in everything
+        if int(info.get(channels) or 0) > 0 and info.get("hostapi") == host and "Microsoft" not in str(info.get("name"))
+    ]
+
+
+def refresh_devices() -> None:
+    """Make PortAudio see new devices and defaults. Every stream must be closed."""
+    with AUDIO_LOCK:
+        sd._terminate()
+        sd._initialize()
+
+
+def device_preference(stored: object) -> str | None:
+    """Read a saved choice. Old versions saved the number, which Windows reshuffles."""
+    text = str(stored or "").strip()
+    return None if not text or text == "None" or text.isdigit() else text
+
+
+def choose_input_device(preferred: int | str | None = None) -> int | None:
     """Use the configured device, otherwise the Windows default microphone."""
-    if preferred is not None:
-        logger.info("Microfone configurado: %s", describe_input_device(preferred))
-        return preferred
-    device = default_input_device()
-    logger.info("Microfone padrão do sistema: %s", describe_input_device(device))
+    device = _find(preferred, list_input_devices)
+    if device is None:
+        device = default_input_device()
+    logger.info("Microfone em uso: %s", describe_input_device(device))
     return device
+
+
+def choose_output_device(preferred: int | str | None = None) -> int | None:
+    """Use the configured device, otherwise None, which is the Windows default."""
+    return _find(preferred, list_output_devices)
+
+
+def _find(preferred: int | str | None, listing: Callable[[], list[tuple[int, str]]]) -> int | None:
+    if preferred is None or isinstance(preferred, int):
+        return preferred
+    for index, name in listing():
+        if name == preferred:
+            return index
+    logger.warning("'%s' não está conectado; usando o padrão do Windows.", preferred)
+    return None

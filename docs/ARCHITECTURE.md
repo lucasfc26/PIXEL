@@ -10,7 +10,7 @@ O PIXEL é um assistente desktop residente, 100% offline, dividido em três resp
 
 Pacote: `desktop/`
 
-Responsável pelo overlay PySide6, animações, atalhos, bandeja do sistema, configurações e histórico visual. A UI nunca chama Ollama, Whisper ou Piper diretamente.
+Responsável pelo overlay PySide6, animações, atalhos, bandeja do sistema, configurações e histórico visual. A UI nunca chama Ollama, Whisper ou os motores de voz diretamente.
 
 ### Assistant Core
 
@@ -22,7 +22,7 @@ Responsável por conversa, personalidade, contexto, memória, permissões, tool 
 
 Pacote: `ai/`
 
-Responsável por Ollama, Faster-Whisper, Piper, Silero VAD, embeddings e ciclo de vida dos modelos. Apenas um LLM permanece carregado.
+Responsável por Ollama, Faster-Whisper, Supertonic, Kokoro, Piper, Silero VAD, embeddings e ciclo de vida dos modelos. Apenas um LLM permanece carregado.
 
 ## Comunicação
 
@@ -41,7 +41,7 @@ Responsável por Ollama, Faster-Whisper, Piper, Silero VAD, embeddings e ciclo d
 5. Assistant Core
 6. LLM em streaming
 7. Segmentação de texto
-8. Piper
+8. Supertonic, Kokoro ou Piper, conforme a voz escolhida
 9. Reprodução com barge-in
 
 ## PIXEL Skills
@@ -76,7 +76,7 @@ Cada skill deverá declarar nome, descrição, ferramentas, permissões e prompt
 ## Decisões da FASE 0
 
 - Processo único no início, com possibilidade de IPC depois
-- Whisper e embeddings em CPU para preservar VRAM
+- Embeddings em CPU para preservar VRAM. O Whisper foi para a placa na 0.6.4, com reserva em CPU
 - LLM via Ollama em `127.0.0.1:11434`
 - Interface provisória de texto na FASE 1, overlay na FASE 3
 - Skills entram depois do núcleo estável, com o diretório já reservado

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from threading import Lock, Thread
 
 from ai.llm.client import OllamaClient
 from core.memory.database import create_memory_engine
-from core.memory.extract import extract_facts
+from core.memory.extract import extract_facts, is_durable_fact, may_contain_fact
 from core.memory.store import MemoryRecord, MemoryStore
 from infrastructure.configuration.loader import MemorySettings, PROJECT_ROOT
 
@@ -22,6 +23,7 @@ class MemoryService:
         self.settings = settings
         self.client = client
         self.store = MemoryStore(create_memory_engine(db_path))
+        self._extract_lock = Lock()
         self.conversation_id = self.store.start_conversation()
 
     def remember_message(self, role: str, content: str) -> None:
@@ -29,8 +31,10 @@ class MemoryService:
 
     def context_for(self, query: str) -> str:
         records = self.store.search(query, limit=self.settings.max_retrieved)
-        if not records:
-            records = self.store.list_memories()[: self.settings.max_retrieved]
+        known = {record.id for record in records}
+        # O que o usuário pediu para lembrar vale sempre, mesmo sem relação com a frase.
+        explicit = [item for item in self.store.list_memories() if item.kind == "explicit" and item.id not in known]
+        records = [item for item in records + explicit[:3] if item.kind == "explicit" or is_durable_fact(item.content)]
         if not records:
             return ""
         lines = [
@@ -40,16 +44,38 @@ class MemoryService:
             lines.append(f"- {record.content}")
         return "\n".join(lines)
 
-    def capture_turn(self, user_text: str, assistant_text: str) -> list[str]:
+    def capture_turn(
+        self,
+        user_text: str,
+        assistant_text: str,
+        *,
+        extract: bool = True,
+        background: bool = False,
+    ) -> list[str]:
         self.remember_message("user", user_text)
         self.remember_message("assistant", assistant_text)
-        if not self.settings.extract_facts or self.client is None:
+        if not extract or not self.settings.extract_facts or self.client is None:
             return []
-        facts = extract_facts(self.client, user_text, assistant_text)
+        if not may_contain_fact(user_text):
+            return []
+        if background:
+            # A extração usa o LLM; sem isso o microfone ficaria surdo enquanto ela roda.
+            Thread(target=self._extract_and_store, args=(user_text,), daemon=True).start()
+            return []
+        return self._extract_and_store(user_text)
+
+    def _extract_and_store(self, user_text: str) -> list[str]:
+        assert self.client is not None
         stored: list[str] = []
-        for fact in facts:
-            if self.store.upsert_memory(fact, kind="fact", source="conversation") is not None:
-                stored.append(fact)
+        with self._extract_lock:
+            try:
+                for fact in extract_facts(self.client, user_text):
+                    if self.store.has_similar(fact):
+                        continue
+                    if self.store.upsert_memory(fact, kind="fact", source="conversation") is not None:
+                        stored.append(fact)
+            except Exception:
+                logger.exception("Falha ao guardar memórias da conversa")
         if stored:
             logger.info("Memórias atualizadas: %s", stored)
         return stored

@@ -4,37 +4,34 @@ storage:
 
 llm:
   primary:
+    tag: qwen3.5:9b
+    family: qwen3.5
+    quantization: Q4_K_M
+    size_gb: 6.6
+    context_tokens: 4096
+  fallback:
     tag: qwen2.5:7b-instruct-q4_K_M
     family: qwen2.5
     quantization: Q4_K_M
     size_gb: 4.7
-    context_tokens: 4096
-  fallback:
-    tag: qwen3.5:4b
-    family: qwen3.5
-    quantization: Q4_K_M
-    size_gb: 3.3
-    notes: Validar consumo real de VRAM e RAM antes de adotar como padrão.
+    notes: Modelo anterior, mantido em disco caso a VRAM fique apertada.
 
 stt:
   engine: faster-whisper
-  model: small
-  device: cpu
-  compute_type: int8
+  model: large-v3-turbo
+  device: cuda
+  compute_type: int8_float16
+  fallback: small
 
 tts:
-  engine: piper
-  candidates:
+  selected: supertonic-M2
+  engines:
+    - id: supertonic-3
+      license: OpenRAIL-M
+    - id: kokoro-82m-v1.0
+      license: Apache-2.0
     - id: pt_BR-faber-medium
       license: CC0
-    - id: pt_BR-cadu-medium
-      license: CC0
-    - id: pt_BR-jeff-medium
-      license: CC0
-    - id: pt_BR-edresson-medium
-      license: CC0
-  selected: pt_BR-faber-medium
-  selection_status: pending_listening_test
 
 embeddings:
   model: intfloat/multilingual-e5-small

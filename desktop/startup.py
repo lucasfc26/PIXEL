@@ -13,6 +13,8 @@ VALUE_NAME = "PIXEL"
 
 
 def startup_command() -> str:
+    if getattr(sys, "frozen", False):
+        return f'"{Path(sys.executable).resolve()}"'
     pythonw = Path(sys.executable).with_name("pythonw.exe")
     interpreter = pythonw if pythonw.exists() else Path(sys.executable)
     main = PROJECT_ROOT / "main.py"

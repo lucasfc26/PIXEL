@@ -3,6 +3,7 @@ app:
   language: pt-BR
   offline_only: true
   data_dir: data
+  # Se esta pasta não existir, o PIXEL usa "models" ao lado do programa.
   models_dir: E:/PIXEL-models
 
 logging:
@@ -12,40 +13,51 @@ logging:
 llm:
   runtime: ollama
   base_url: http://127.0.0.1:11434
-  model: qwen2.5:7b-instruct-q4_K_M
-  fallback_model: qwen3.5:4b
+  model: qwen3.5:9b
+  fallback_model: qwen2.5:7b-instruct-q4_K_M
   context_tokens: 4096
-  temperature: 0.4
+  temperature: 0.7
+  keep_alive: 30m
+  # O resto do modelo fica na RAM, para o Whisper caber na placa de 8 GB.
+  gpu_layers: 27
   stream: true
   timeout_seconds: 180
   max_loaded_models: 1
 
 stt:
   engine: faster-whisper
-  model: small
-  device: cpu
-  compute_type: int8
+  model: large-v3-turbo
+  device: cuda
+  compute_type: int8_float16
+  # Usado na CPU, com hotwords, quando a placa não estiver disponível.
+  fallback_model: small
   language: pt
-  download_root: E:/PIXEL-models/whisper
+  download_root: whisper
   local_files_only: true
   beam_size: 5
+  cpu_threads: 8
   initial_prompt: ""
+  hotwords: "PIXEL, abre, fecha, pesquisa, calculadora, Chrome, Edge, navegador, volume, Google"
 
 tts:
-  engine: piper
-  voice: pt_BR-faber-medium
-  model_path: E:/PIXEL-models/piper/pt_BR-faber-medium.onnx
+  voice: supertonic-M2
+  model_path: tts/supertonic-3
+  # Usada se a voz escolhida não carregar.
+  fallback_model_path: piper/pt_BR-faber-medium.onnx
+  # Menos passos (mínimo 5) começam a falar antes, com menos qualidade.
+  steps: 8
+  cpu_threads: 8
   sample_rate: 22050
   volume: 1.0
   length_scale: 1.0
 
 vad:
   engine: silero
-  model_path: E:/PIXEL-models/vad/silero_vad_v6.onnx
+  model_path: vad/silero_vad_v6.onnx
   threshold: 0.5
   barge_in_threshold: 0.82
   barge_in_chunks: 6
-  end_silence_ms: 650
+  end_silence_ms: 900
   min_speech_ms: 250
   max_segment_seconds: 15
 
@@ -68,3 +80,8 @@ desktop:
   overlay_size: 168
   hotkey: Ctrl+Shift+Space
   animations: true
+
+web:
+  # Sites que você costuma pedir. Corrigem o endereço quando a escuta erra uma letra.
+  # Coloque os seus em config/local.yaml.
+  favorite_sites: []

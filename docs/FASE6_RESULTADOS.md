@@ -10,7 +10,8 @@ O PIXEL fica pronto para uso diário:
 - Configurações completas: geral, voz, inteligência, aparência, memória e segurança.
 - Inicialização com o Windows, opcional.
 - Painel de diagnóstico com CPU, RAM, GPU, VRAM, modelos, latência e microfone.
-- Empacotamento em `dist/PIXEL.zip`, sem modelos.
+- Executável Windows em `dist/PIXEL/PIXEL.exe`, sem modelos.
+- Pacote `dist/PIXEL.zip` com o executável e os arquivos de configuração.
 - Instalador de atalho em `scripts/install_pixel.ps1`.
 
 ## Correções da revisão da FASE 5
@@ -31,6 +32,7 @@ A conversa ao vivo mostrou RAM inventada, troca de voz só no discurso e memóri
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
+.\dist\PIXEL\PIXEL.exe
 ```
 
 Peça "abre a calculadora", "quanto de RAM está em uso?" e "volta para a voz do Faber". Abra Diagnóstico no painel ou na bandeja.

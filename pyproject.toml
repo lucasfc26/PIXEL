@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pixel-assistant"
-version = "0.6.1"
+version = "0.6.5"
 description = "PIXEL — assistente pessoal local para Windows, com voz, memória e automação."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -21,6 +21,9 @@ dev = [
     "pytest>=8.2,<9",
     "pytest-asyncio>=0.23,<1",
 ]
+build = [
+    "pyinstaller>=6.11,<7",
+]
 llm = [
     "httpx>=0.27,<1",
 ]
@@ -30,6 +33,8 @@ speech = [
     "numpy>=1.26,<3",
     "onnxruntime>=1.17,<2",
     "piper-tts>=1.3,<2",
+    "supertonic>=1.3,<2",
+    "kokoro-onnx>=0.7,<1",
 ]
 desktop = [
     "PySide6>=6.7,<7",

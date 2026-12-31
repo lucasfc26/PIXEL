@@ -7,10 +7,11 @@ from ai.audio.devices import choose_input_device, describe_input_device
 from ai.audio.echo import EchoGuard
 from ai.audio.player import AudioPlayer
 from ai.stt.whisper_engine import WhisperEngine
-from ai.tts.piper_engine import PiperEngine
+from ai.tts.engine import SpeechEngine
 from ai.vad.silero import SileroVad
 from core.assistant.service import AssistantService
 from core.orchestration.voice_loop import VoiceCallback, VoiceLoop
+from integrations.windows.audio.endpoints import INPUT, OUTPUT, default_endpoint_id
 from infrastructure.configuration.loader import PixelSettings
 from infrastructure.monitoring.resources import capture_resources
 
@@ -34,7 +35,7 @@ def build_voice_loop(
         ),
         vad=SileroVad(settings.vad.model_path, threshold=settings.vad.threshold),
         stt=WhisperEngine(settings.stt),
-        tts=PiperEngine(settings.tts),
+        tts=SpeechEngine(settings.tts),
         player=AudioPlayer(
             device=settings.audio.output_device,
             chunk_ms=settings.audio.playback_chunk_ms,
@@ -45,6 +46,7 @@ def build_voice_loop(
             correlation_threshold=settings.audio.echo_correlation_threshold,
         ),
         on_event=on_event,
+        audio_ids=lambda: (default_endpoint_id(OUTPUT), default_endpoint_id(INPUT)),
     )
 
 

@@ -35,6 +35,7 @@ def _handler(request: httpx.Request) -> httpx.Response:
     if request.url.path == "/api/chat":
         payload = json.loads(request.content.decode("utf-8"))
         assert payload["stream"] is True
+        assert payload["think"] is False
         assert payload["options"]["num_ctx"] == 4096
         return httpx.Response(200, text=_stream_body())
     return httpx.Response(404, json={"error": "not found"})

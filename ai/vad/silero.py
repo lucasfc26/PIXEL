@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections import deque
 from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
+from faster_whisper.utils import get_assets_path
 
 
 class SileroVad:
@@ -14,6 +16,9 @@ class SileroVad:
 
     def __init__(self, model_path: str | Path, threshold: float = 0.5) -> None:
         path = Path(model_path)
+        if not path.exists():
+            # O faster-whisper já traz este mesmo arquivo.
+            path = Path(get_assets_path()) / "silero_vad_v6.onnx"
         if not path.exists():
             raise FileNotFoundError(f"Modelo Silero VAD não encontrado: {path}")
         options = ort.SessionOptions()
@@ -60,11 +65,14 @@ class UtteranceCollector:
         min_speech_ms: int = 250,
         end_silence_ms: int = 650,
         max_segment_seconds: int = 15,
+        pre_roll_ms: int = 320,
     ) -> None:
         self.sample_rate = sample_rate
         self.min_speech_samples = int(sample_rate * min_speech_ms / 1000)
         self.end_silence_samples = int(sample_rate * end_silence_ms / 1000)
         self.max_samples = int(sample_rate * max_segment_seconds)
+        self.pre_roll_samples = int(sample_rate * pre_roll_ms / 1000)
+        self._pre_roll: deque[np.ndarray] = deque()
         self.reset()
 
     def reset(self) -> None:
@@ -72,6 +80,7 @@ class UtteranceCollector:
         self._speech_samples = 0
         self._silence_samples = 0
         self._in_speech = False
+        self._pre_roll.clear()
 
     @property
     def in_speech(self) -> bool:
@@ -80,6 +89,10 @@ class UtteranceCollector:
     def push(self, chunk: np.ndarray, speech: bool) -> np.ndarray | None:
         samples = np.asarray(chunk, dtype=np.float32).reshape(-1)
         if speech:
+            if not self._in_speech:
+                # O VAD só reage depois da primeira consoante: sem este trecho, "fecha" vira "echa".
+                self._buffer.extend(self._pre_roll)
+                self._pre_roll.clear()
             self._in_speech = True
             self._silence_samples = 0
             self._speech_samples += samples.size
@@ -88,6 +101,9 @@ class UtteranceCollector:
             self._silence_samples += samples.size
             self._buffer.append(samples)
         else:
+            self._pre_roll.append(samples)
+            while sum(part.size for part in self._pre_roll) > self.pre_roll_samples:
+                self._pre_roll.popleft()
             return None
 
         total = sum(part.size for part in self._buffer)

@@ -83,6 +83,7 @@
 - [x] Diagnóstico
 - [x] Testes de estabilidade
 - [x] Empacotamento
+- [x] Executável Windows
 - [x] Instalador
 - [x] Ferramentas autorizadas em todo turno útil
 - [x] RAM real mesmo com fala truncada

@@ -18,6 +18,8 @@ from infrastructure.configuration.loader import load_settings
 from infrastructure.logging.setup import configure_logging
 from infrastructure.monitoring.environment import collect_environment_report
 
+CONSOLE_FLAGS = {"--diagnose", "--chat", "--voice"}
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -47,7 +49,34 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _attach_console_if_needed(argv: list[str] | None) -> None:
+    if not getattr(sys, "frozen", False):
+        return
+    flags = set(argv or sys.argv[1:])
+    if not CONSOLE_FLAGS.intersection(flags):
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.kernel32.AttachConsole(-1)
+        sys.stdout = open("CONOUT$", "w", encoding="utf-8", errors="replace")
+        sys.stderr = open("CONOUT$", "w", encoding="utf-8", errors="replace")
+    except OSError:
+        return
+
+
+def _report_failure(message: str) -> None:
+    """The windowed executable has no console, so a printed error would vanish."""
+    if getattr(sys, "frozen", False) and not CONSOLE_FLAGS.intersection(sys.argv[1:]):
+        import ctypes
+
+        ctypes.windll.user32.MessageBoxW(None, message, "PIXEL", 0x10)
+        return
+    print(message, file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
+    _attach_console_if_needed(argv)
     args = build_parser().parse_args(argv)
     settings = load_settings(args.config)
     configure_logging(settings.logging.level)
@@ -74,11 +103,13 @@ def main(argv: list[str] | None = None) -> int:
 
         return run_desktop(settings, assistant)
     except LlmError as exc:
-        print(f"PIXEL não pôde iniciar a conversa: {exc}", file=sys.stderr)
-        print("Use --diagnose para revisar o ambiente.", file=sys.stderr)
+        _report_failure(
+            f"PIXEL não pôde iniciar a conversa: {exc}\n\n"
+            "Confira se o Ollama está aberto e se os modelos foram baixados."
+        )
         return 2
     except FileNotFoundError as exc:
-        print(f"PIXEL não encontrou um modelo local: {exc}", file=sys.stderr)
+        _report_failure(f"PIXEL não encontrou um modelo local: {exc}")
         return 2
     finally:
         client.close()

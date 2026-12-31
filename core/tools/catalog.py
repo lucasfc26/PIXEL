@@ -14,6 +14,7 @@ from integrations.windows.applications.manager import (
     locate_executable,
     open_application,
 )
+from integrations.windows.audio.endpoints import INPUT, OUTPUT, set_default_endpoint
 from integrations.windows.audio.volume import (
     change_volume,
     get_volume,
@@ -28,6 +29,7 @@ from integrations.windows.files.sandbox import (
     read_text_file,
     search_files,
 )
+from integrations.windows.browser import BROWSERS, SEARCH_SITES, open_web_search, open_website
 from integrations.windows.productivity.store import add_reminder, add_task, list_reminders, list_tasks
 from integrations.windows.system.monitor import list_processes, system_status
 
@@ -43,6 +45,7 @@ def build_default_registry(
 
 
 def _specs(memory: MemoryService | None, voice: VoiceControl | None = None) -> list[ToolSpec]:
+    favorite_sites = voice.settings.web.favorite_sites if voice is not None else []
     return [
         ToolSpec(
             name="get_system_status",
@@ -150,12 +153,57 @@ def _specs(memory: MemoryService | None, voice: VoiceControl | None = None) -> l
         ),
         ToolSpec(
             name="close_application",
-            description="Encerra um aplicativo autorizado. Exige confirmação.",
+            description="Fecha as janelas de um aplicativo. Exige confirmação.",
             category="applications",
             permission=PermissionLevel.CONFIRMATION,
             timeout_seconds=8,
-            parameters=(ToolParameter("name", "string", "Nome do processo ou aplicativo.", required=True),),
+            parameters=(ToolParameter("name", "string", "Nome do aplicativo.", required=True),),
             handler=lambda args: _ok("close_application", close_application(str(args["name"])), "Aplicativo encerrado."),
+        ),
+        ToolSpec(
+            name="web_search",
+            description="Abre uma pesquisa no navegador do usuário. Use só quando ele pedir para pesquisar.",
+            category="applications",
+            permission=PermissionLevel.AUTOMATIC,
+            timeout_seconds=6,
+            parameters=(
+                ToolParameter("query", "string", "O que pesquisar.", required=True),
+                ToolParameter("site", "string", "Onde pesquisar.", enum=tuple(SEARCH_SITES)),
+                ToolParameter("browser", "string", "Navegador, se o usuário disser qual.", enum=BROWSERS),
+            ),
+            handler=lambda args: _ok(
+                "web_search",
+                open_web_search(str(args["query"]), str(args.get("site") or "google"), args.get("browser")),
+                "Pesquisa aberta no navegador. O PIXEL não lê os resultados.",
+            ),
+        ),
+        ToolSpec(
+            name="open_website",
+            description="Abre no navegador um site que o usuário disse pelo endereço, como exemplo.com.br.",
+            category="applications",
+            permission=PermissionLevel.AUTOMATIC,
+            timeout_seconds=6,
+            parameters=(
+                ToolParameter("address", "string", "Endereço do site.", required=True),
+                ToolParameter("browser", "string", "Navegador, se o usuário disser qual.", enum=BROWSERS),
+            ),
+            handler=lambda args: _ok(
+                "open_website",
+                open_website(str(args["address"]), args.get("browser"), favorite_sites),
+                "Site aberto no navegador.",
+            ),
+        ),
+        ToolSpec(
+            name="set_audio_device",
+            description="Troca o microfone ou o fone padrão do Windows, quando o usuário pedir.",
+            category="audio",
+            permission=PermissionLevel.AUTOMATIC,
+            timeout_seconds=8,
+            parameters=(
+                ToolParameter("kind", "string", "O que trocar.", required=True, enum=("microfone", "fone", "ambos")),
+                ToolParameter("name", "string", "Parte do nome do aparelho, como USB.", required=True),
+            ),
+            handler=lambda args: _set_audio_device(voice, str(args["kind"]), str(args["name"])),
         ),
         ToolSpec(
             name="list_directory",
@@ -293,11 +341,11 @@ def _specs(memory: MemoryService | None, voice: VoiceControl | None = None) -> l
         ),
         ToolSpec(
             name="set_voice",
-            description="Troca a voz do PIXEL entre as vozes já instaladas, como Faber ou Dii.",
+            description="Troca a voz do PIXEL entre as vozes já instaladas, como Paulista, Bruno, Júlia, Marina ou Santa.",
             category="audio",
             permission=PermissionLevel.AUTOMATIC,
             timeout_seconds=8,
-            parameters=(ToolParameter("name", "string", "Nome da voz: faber, dii, masculina ou feminina.", required=True),),
+            parameters=(ToolParameter("name", "string", "Nome da voz: paulista, bruno, julia, marina, santa, faber, dii, masculina ou feminina.", required=True),),
             handler=lambda args: _set_voice(voice, str(args["name"])),
         ),
         ToolSpec(
@@ -338,6 +386,17 @@ def _set_voice(voice: VoiceControl | None, name: str) -> ToolResult:
     except FileNotFoundError as exc:
         return ToolResult(ok=False, tool="set_voice", error=str(exc))
     return ToolResult(ok=True, tool="set_voice", data=data, summary=f"Voz alterada para {data['label']}.")
+
+
+def _set_audio_device(voice: VoiceControl | None, kind: str, name: str) -> ToolResult:
+    flows = {"microfone": [(INPUT, "input_device")], "fone": [(OUTPUT, "output_device")]}
+    flows["ambos"] = flows["microfone"] + flows["fone"]
+    changed: list[str] = []
+    for flow, setting in flows[kind]:
+        changed.append(set_default_endpoint(flow, name)["device"])
+        if voice is not None:
+            voice.follow_windows(setting)
+    return _ok("set_audio_device", {"kind": kind, "devices": changed}, "Dispositivo padrão trocado.")
 
 
 def _history(memory: MemoryService | None) -> ToolResult:

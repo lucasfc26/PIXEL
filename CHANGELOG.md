@@ -1,5 +1,81 @@
 # Changelog
 
+## [0.6.5] — 2026-12-30
+
+### Changed
+
+- A voz padrão passou a ser a masculina M2 do Supertonic 3, escolhida pelo usuário entre 13 amostras. Roda na CPU.
+- Quem ainda usava o Faber salvo passa para a voz nova uma única vez; escolher o Faber depois disso é respeitado.
+- Se a voz escolhida não carregar, o PIXEL fala com o Faber.
+
+### Fixed
+
+- O log é gravado na pasta do PIXEL, e não na pasta de onde ele foi aberto.
+- O executável mostra uma janela quando falta o Ollama ou um modelo, em vez de fechar calado.
+
+### Added
+
+- Vozes para alternar pedindo pelo nome: Paulista, Bruno, Júlia, Marina (Supertonic) e Santa (Kokoro), além de Faber e Dii. "Voz masculina" é o Paulista e "voz feminina" é a Júlia.
+- `scripts/download_models.ps1` baixa os modelos em revisões fixas; vai no pacote como `baixar_modelos.ps1`.
+- `config/local.yaml` guarda ajustes pessoais, fora do Git e do pacote.
+- Os modelos podem ficar em `PIXEL_MODELS_DIR`, em `app.models_dir` ou na pasta `models` ao lado do programa.
+- Endereços de site, preços, horas e decimais são escritos por extenso antes da fala.
+
+## [0.6.4] — 2026-12-30
+
+### Added
+
+- "Entra no exemplo.com.br" abre o site no navegador. `web.favorite_sites` corrige endereços ouvidos com letras trocadas.
+- "Muda o microfone pro USB" e "troca o fone pro Baseus" mudam o dispositivo padrão do Windows.
+- "Fecha ela" fecha o último programa citado.
+
+### Changed
+
+- A escuta usa o `large-v3-turbo` na placa de vídeo, com volta automática ao `small` na CPU. O LLM cede cinco camadas para a RAM (`llm.gpu_layers`).
+- O áudio acompanha o fone e o microfone padrão do Windows, sem reiniciar. Preferências antigas, salvas por número, são ignoradas porque o Windows muda esses números.
+- Uma ordem clara de fechar um programa não pede mais confirmação. Verbo mal ouvido ou pedido vindo do modelo ainda pede.
+- O silêncio que encerra a fala passou de 650 para 900 ms.
+
+### Fixed
+
+- O PIXEL não diz mais que abriu, fechou ou vai abrir algo sem uma ferramenta ter confirmado.
+- "Não fechou não" deixou de ser entendido como resposta negativa.
+
+## [0.6.3] — 2026-12-30
+
+### Fixed
+
+- "Fecha a calculadora" fecha, em vez de abrir outra. Fechar agora equivale a clicar no X, então o programa ainda pode pedir para salvar.
+- "Sim." com pontuação e variações como "pode fechar" confirmam a ação. Uma confirmação antiga perde a validade se o assunto mudar.
+- Palavras comuns como "fizeram" e "sombria" não disparam mais consulta de RAM ou volume.
+- "Abre o Edge" não encontra mais o atualizador do Edge. Procurar um programa ausente não trava mais por segundos.
+- A escuta guarda os 320 ms anteriores à fala, e a frase que interrompe o PIXEL não perde o começo.
+- As frases são sintetizadas durante a reprodução, sem pausa entre elas.
+- Uma falha do Ollama não encerra mais a escuta.
+
+### Added
+
+- Pesquisa no Google ou no YouTube, aberta no navegador do usuário e somente a pedido.
+- Vocabulário de comandos para o Whisper em `stt.hotwords`.
+- `stt.cpu_threads`, em 8, para transcrever mais rápido.
+- `llm.keep_alive` e carga antecipada do modelo ao iniciar.
+
+### Changed
+
+- Personalidade mais solta, com exemplos de tom. Temperatura padrão 0.7; a escolha de ferramentas usa no máximo 0.2.
+- Conversa casual usa uma única geração. Comandos simples respondem sem passar pelo LLM.
+- A memória só extrai fatos de falas pessoais, em segundo plano, e ignora medições antigas já gravadas.
+
+## [0.6.2] — 2026-12-30
+
+### Added
+
+- Executável Windows `dist/PIXEL/PIXEL.exe`, gerado por `scripts/package_pixel.ps1`, sem modelos.
+
+### Changed
+
+- O modelo principal passou a ser `qwen3.5:9b`. O Qwen2.5 7B permanece como reserva.
+
 ## [0.6.1] — 2026-12-30
 
 ### Fixed

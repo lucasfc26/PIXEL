@@ -97,6 +97,12 @@ Entregável: PIXEL executando tarefas autorizadas.
 
 Status: **concluída, aguardando revisão**
 
+Revisão 0.6.5: vozes Supertonic e Kokoro com troca pelo nome, baixador de modelos e primeiro pacote público.
+
+Revisão 0.6.4: escuta na placa de vídeo, sites, troca de fone e microfone por voz e fim das ações inventadas.
+
+Correções da revisão 0.6.3: comandos por palavra inteira, fechar programas, confirmação falada, escuta sem corte, fala contínua, personalidade mais solta e memória filtrada.
+
 Correções da revisão: ferramentas em todo turno útil, RAM real mesmo com fala truncada, troca verdadeira entre Faber e Dii, e memória sem medições inventadas.
 
 - [x] Refinamento visual
@@ -106,6 +112,7 @@ Correções da revisão: ferramentas em todo turno útil, RAM real mesmo com fal
 - [x] Diagnóstico
 - [x] Testes de estabilidade
 - [x] Empacotamento
+- [x] Executável Windows
 - [x] Instalador
 
 Entregável: PIXEL pronto para utilização diária.

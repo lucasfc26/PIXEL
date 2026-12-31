@@ -24,17 +24,24 @@ class ContextWindow:
     def budget(self) -> int:
         return self.max_tokens - self.reserved_response_tokens
 
-    def build(self, system_prompt: str, history: list[ChatMessage]) -> list[ChatMessage]:
+    def build(
+        self,
+        system_prompt: str,
+        history: list[ChatMessage],
+        *,
+        reserved_tokens: int = 0,
+    ) -> list[ChatMessage]:
+        budget = self.budget - reserved_tokens
         system = ChatMessage(role="system", content=system_prompt)
         selected: list[ChatMessage] = []
         used = estimate_tokens(system_prompt)
 
         for message in reversed(history):
             cost = estimate_tokens(message.content) + 4
-            if selected and used + cost > self.budget:
+            if selected and used + cost > budget:
                 break
-            if not selected and used + cost > self.budget:
-                trimmed = _trim_to_budget(message.content, max(32, self.budget - used - 4))
+            if not selected and used + cost > budget:
+                trimmed = _trim_to_budget(message.content, max(32, budget - used - 4))
                 selected.append(ChatMessage(role=message.role, content=trimmed))
                 break
             selected.append(message)

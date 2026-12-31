@@ -71,7 +71,7 @@ def cpu_percent(interval: float = 0.15) -> float | None:
     return round(busy, 1)
 
 
-def list_processes(limit: int = 20, query: str = "") -> list[dict[str, object]]:
+def list_processes(limit: int | None = 20, query: str = "") -> list[dict[str, object]]:
     kernel32 = ctypes.windll.kernel32
     kernel32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
     snapshot = kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
@@ -91,6 +91,8 @@ def list_processes(limit: int = 20, query: str = "") -> list[dict[str, object]]:
     finally:
         kernel32.CloseHandle(snapshot)
     processes.sort(key=lambda item: str(item["name"]).lower())
+    if limit is None:
+        return processes
     return processes[: max(1, min(limit, 50))]
 
 

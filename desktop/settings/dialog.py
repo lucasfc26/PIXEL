@@ -15,7 +15,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ai.audio.devices import list_input_devices, list_output_devices
+from ai.audio.devices import device_preference, list_input_devices, list_output_devices
+from core.tools.voice import VOICE_CATALOG
 from desktop.position import desktop_settings
 from desktop.startup import is_startup_enabled
 from infrastructure.configuration.loader import PixelSettings
@@ -67,17 +68,17 @@ class SettingsDialog(QDialog):
         self.barge_in.setChecked(stored.value("vad/barge_in", True, bool))
         self.microphone = QComboBox()
         self.microphone.addItem("Padrão do Windows", None)
-        for index, name in list_input_devices():
-            self.microphone.addItem(f"{name} ({index})", index)
+        for _index, name in list_input_devices():
+            self.microphone.addItem(name, name)
         self._select_device(self.microphone, stored.value("audio/input_device", settings.audio.input_device))
         self.output = QComboBox()
         self.output.addItem("Padrão do Windows", None)
-        for index, name in list_output_devices():
-            self.output.addItem(f"{name} ({index})", index)
+        for _index, name in list_output_devices():
+            self.output.addItem(name, name)
         self._select_device(self.output, stored.value("audio/output_device", settings.audio.output_device))
         self.tts_voice = QComboBox()
-        self.tts_voice.addItem("Faber masculina", "pt_BR-faber-medium")
-        self.tts_voice.addItem("Dii feminina", "pt_BR-dii-high")
+        for voice_id, meta in VOICE_CATALOG.items():
+            self.tts_voice.addItem(meta["label"], voice_id)
         current_voice = str(stored.value("tts/voice", settings.tts.voice))
         voice_index = self.tts_voice.findData(current_voice)
         self.tts_voice.setCurrentIndex(voice_index if voice_index >= 0 else 0)
@@ -153,10 +154,8 @@ class SettingsDialog(QDialog):
         return label
 
     def _select_device(self, combo: QComboBox, value: object) -> None:
-        if value in {None, "", "None"}:
-            combo.setCurrentIndex(0)
-            return
-        index = combo.findData(int(value))
+        name = device_preference(value)
+        index = combo.findData(name) if name else 0
         combo.setCurrentIndex(index if index >= 0 else 0)
 
     def _save(self) -> None:
