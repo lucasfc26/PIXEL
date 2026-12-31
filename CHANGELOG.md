@@ -1,6 +1,10 @@
 # Changelog
 
-## [Não lançado]
+## [0.6.6] — 2026-12-30
+
+### Fixed
+
+- O executável não abre mais terminais sem parar. O Diagnóstico media a placa de vídeo a cada 1,5 s mesmo escondido, e isso também travava as janelas. Agora mede só enquanto está aberto, fora da linha da interface.
 
 ### Added
 

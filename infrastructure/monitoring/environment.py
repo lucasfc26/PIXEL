@@ -21,6 +21,7 @@ def _run(command: list[str]) -> tuple[int, str]:
             text=True,
             timeout=15,
             check=False,
+            creationflags=subprocess.CREATE_NO_WINDOW,
         )
     except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
         return 1, str(exc)

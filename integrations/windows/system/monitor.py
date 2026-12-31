@@ -37,7 +37,6 @@ class FILETIME(ctypes.Structure):
 def system_status() -> dict[str, object]:
     snapshot = capture_resources()
     disk = shutil.disk_usage(Path.home().anchor or "C:\\")
-    temperature = gpu_temperature_c()
     return {
         "cpu_percent": cpu_percent(),
         "cpu_count": ctypes.windll.kernel32.GetActiveProcessorCount(0xFFFF),
@@ -51,7 +50,7 @@ def system_status() -> dict[str, object]:
         "disk_total_gb": round(disk.total / (1024**3), 1),
         "disk_used_gb": round(disk.used / (1024**3), 1),
         "disk_free_gb": round(disk.free / (1024**3), 1),
-        "gpu_temperature_c": temperature,
+        "gpu_temperature_c": snapshot.gpu_temperature_c,
     }
 
 
@@ -94,33 +93,6 @@ def list_processes(limit: int | None = 20, query: str = "") -> list[dict[str, ob
     if limit is None:
         return processes
     return processes[: max(1, min(limit, 50))]
-
-
-def gpu_temperature_c() -> float | None:
-    if not shutil.which("nvidia-smi"):
-        return None
-    import subprocess
-
-    try:
-        completed = subprocess.run(
-            [
-                "nvidia-smi",
-                "--query-gpu=temperature.gpu",
-                "--format=csv,noheader,nounits",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=8,
-            check=False,
-        )
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return None
-    if completed.returncode != 0 or not completed.stdout.strip():
-        return None
-    try:
-        return float(completed.stdout.strip().splitlines()[0])
-    except ValueError:
-        return None
 
 
 def _system_times() -> tuple[int | None, int | None, int | None]:

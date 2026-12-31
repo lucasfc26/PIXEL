@@ -74,3 +74,51 @@ def test_settings_dialog_and_diagnostics(qapp: QApplication) -> None:
     assert "main.py" in startup_command()
     dialog.close()
     diagnostics.close()
+
+
+def test_diagnostics_only_measures_while_visible(qapp: QApplication, monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+    import time
+
+    from desktop.diagnostics import panel as module
+
+    threads: list[str] = []
+
+    def fake_status() -> dict[str, object]:
+        threads.append(threading.current_thread().name)
+        return {"cpu_percent": 7}
+
+    monkeypatch.setattr(module, "system_status", fake_status)
+    panel = DiagnosticsPanel(load_settings())
+    panel.refresh()
+    panel.set_metrics(stt_seconds=0.2)
+    assert threads == []
+    assert not panel._timer.isActive()
+
+    panel.show()
+    deadline = time.time() + 3
+    while "CPU: 7%" not in panel.body.text() and time.time() < deadline:
+        qapp.processEvents()
+    assert "CPU: 7%" in panel.body.text()
+    assert threads[0] != threading.main_thread().name
+
+    panel.hide()
+    assert not panel._timer.isActive()
+
+
+def test_external_programs_never_open_a_console(monkeypatch: pytest.MonkeyPatch) -> None:
+    import subprocess
+
+    from infrastructure.monitoring import resources
+
+    flags: list[int] = []
+
+    def fake_run(*_args: object, **kwargs: object) -> subprocess.CompletedProcess:
+        flags.append(int(kwargs.get("creationflags", 0)))
+        return subprocess.CompletedProcess([], 0, stdout="RTX, 8151, 5000, 3000, 12, 45\n", stderr="")
+
+    monkeypatch.setattr(resources.shutil, "which", lambda _name: "nvidia-smi")
+    monkeypatch.setattr(resources.subprocess, "run", fake_run)
+    snapshot = resources.capture_resources()
+    assert flags == [subprocess.CREATE_NO_WINDOW]
+    assert (snapshot.vram_used_mb, snapshot.gpu_temperature_c) == (5000, 45)

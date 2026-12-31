@@ -136,7 +136,6 @@ class PixelDesktop:
             self._show_panel()
 
     def open_diagnostics(self) -> None:
-        self.diagnostics.refresh()
         self.diagnostics.show()
         self.diagnostics.raise_()
 
