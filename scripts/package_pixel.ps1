@@ -41,6 +41,7 @@ foreach ($item in @("config", "prompts")) {
 Get-ChildItem (Join-Path $Stage "config") -Filter "*local.yaml" | Remove-Item -Force
 Copy-Item (Join-Path $Root "scripts\download_models.ps1") (Join-Path $Stage "baixar_modelos.ps1")
 Copy-Item (Join-Path $Root "THIRD_PARTY_NOTICES.md") $Stage
+Copy-Item (Join-Path $Root "LICENSE") $Stage
 New-Item -ItemType Directory -Force -Path (Join-Path $Stage "data") | Out-Null
 
 $Version = (Select-String -Path (Join-Path $Root "pyproject.toml") -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Não lançado]
+
+### Added
+
+- Licença GPL-3.0, válida também para a versão 0.6.5. Os próximos pacotes incluem o arquivo `LICENSE`.
+
 ## [0.6.5] — 2026-12-30
 
 ### Changed

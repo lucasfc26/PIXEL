@@ -113,4 +113,4 @@ Os pesos de LLM, STT, TTS e embeddings **não** entram neste repositório. Guard
 
 Componentes incluídos no executável: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Uso pessoal. Definir licença pública depois da FASE 1, se necessário.
+Copyright (C) 2026 lucasfc26. O PIXEL é software livre sob a [GPL-3.0](LICENSE), sem garantia. Quem distribuir o programa ou uma versão modificada precisa oferecer o código-fonte sob a mesma licença. Os modelos têm licenças próprias.

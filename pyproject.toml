@@ -8,7 +8,7 @@ version = "0.6.5"
 description = "PIXEL — assistente pessoal local para Windows, com voz, memória e automação."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-license = "LicenseRef-Proprietary"
+license = "GPL-3.0-only"
 authors = [{ name = "lucasfc26" }]
 dependencies = [
     "pydantic>=2.7,<3",
